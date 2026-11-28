@@ -14,6 +14,7 @@ A module can apply these rules to its own document card types with `base_control
 * Each review task of the current approval cycle that is closed as done has an owner (the reviewer).
 * None of the review tasks of the current approval cycle has a policy check failure.
 * The owner, the approver, and the information classification are set.
+* At least one review that is closed as done is newer than the review period. Otherwise the document would fail "Review has expired" as soon as it is approved.
 * The document has no policy check failures.
 
 A draft that was changed after its last review shows the notification "Changed after the review". The change does not block "Approve". The approver decides whether the change needs a new review.
@@ -26,7 +27,7 @@ The owner of a review task is the reviewer. A review task needs an owner before 
 
 The transitions that close a review task set its "Last reviewed" date to the current date. A review task that is closed as done needs this date. Without it, the review task fails the policy check "Last reviewed is a required field".
 
-For minor comments, the reviewer can use "Require changes". The owner updates the document, and "Changes implemented" closes the review task after the change. The review date stays at the day of "Require changes", because that is the day when the reviewer reviewed the document. If the changes take a long time, the review can expire soon after approval.
+For minor comments, the reviewer can use "Require changes". The owner updates the document, and "Changes implemented" closes the review task after the change. The review date stays at the day of "Require changes", because that is the day when the reviewer reviewed the document. If the changes take longer than the review period, the review expires, and "Approve" is denied until a new review is complete.
 
 "Review as not applicable" closes a review task that is not needed. The rules ignore these review tasks.
 

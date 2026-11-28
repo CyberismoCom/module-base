@@ -177,6 +177,15 @@ transitionDenied(Document, "Approve", "Fill in the information classification fi
     base_document(Document),
     not field(Document, "base/fieldTypes/informationClassification", _).
 
+% The same condition as the policy check "Review has expired". Without this
+% denial, the document fails that check as soon as it is approved.
+transitionDenied(Document, "Approve", "The review has expired. Complete a new review before approving") :-
+    base_documentReviewed(Document),
+    field(Document, "workflowState", "Draft"),
+    field(Document, "base/fieldTypes/reviewPeriod", ReviewPeriod),
+    @daysSince(LastReviewed) > ReviewPeriod :
+    base_documentDoneReview(Document, _, LastReviewed).
+
 onTransitionSetField(Document, "Approve", Document, "base/fieldTypes/approvalDate", @today) :-
     base_document(Document).
 

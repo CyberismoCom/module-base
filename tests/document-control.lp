@@ -106,6 +106,11 @@ base_test_expectAllowed("base_test_doc_ready", "Approve").
 base_test_expectDenied("base_test_doc_reopened_stale", "Approve", "Complete a new review after reopening the document").
 base_test_expectNotDenied("base_test_doc_reopened_stale", "Approve", "Complete the review task(s) before approving").
 base_test_expectNotDenied("base_test_doc_ready", "Approve", "Complete a new review after reopening the document").
+% An expired review denies "Approve", so that the document does not fail
+% "Review has expired" as soon as it is approved.
+base_test_expectDenied("base_test_doc_draft_expired", "Approve", "The review has expired. Complete a new review before approving").
+base_test_expectNotDenied("base_test_doc_ready", "Approve", "The review has expired. Complete a new review before approving").
+base_test_expectStatus("base_test_doc_draft_expired", "initial").
 base_test_expectAllowed("base_test_doc_reopened_current", "Approve").
 % A current review without a review date fails a policy check, and that blocks
 % approval.
