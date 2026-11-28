@@ -19,7 +19,7 @@ base_test_expectPolicy("base_test_doc_approved_empty", "Approval date is a requi
 base_test_expectPolicy("base_test_doc_approved_empty", "Review period is a required field").
 base_test_expectPolicy("base_test_doc_reviewer_is_owner", "Reviewer cannot be the same as document owner").
 base_test_expectPolicy("base_test_doc_reviewer_is_owner_review", "Reviewer cannot be the same as document owner").
-base_test_expectPolicy("base_test_doc_open_review", "The review subtasks of approved documents must be closed").
+base_test_expectPolicy("base_test_doc_open_review", "Review task not completed").
 base_test_expectPolicy("base_test_doc_review_expired", "Review has expired").
 % Without a review task, only "Review task missing" fails. "Review has expired"
 % and "Failing policy checks in a review task" need a review task.
@@ -72,6 +72,29 @@ base_test_expectDenied("base_test_doc_draft_empty", "Approve", "Fill in the appr
 base_test_expectDenied("base_test_doc_draft_empty", "Approve", "Complete the review task(s) before approving").
 base_test_expectDenied("base_test_doc_draft_empty_review", "Start progress", "Fill in the owner field before starting progress").
 base_test_expectDenied("base_test_doc_draft_empty_review", "Done", "Fill in the owner field before completing the task").
+% Every transition that closes a review task or records its result needs the
+% reviewer.
+base_test_expectDenied("base_test_doc_draft_empty_review", "Mark as done", "Fill in the owner field before completing the task").
+base_test_expectDenied("base_test_doc_draft_empty_review", "Changes implemented", "Fill in the owner field before completing the task").
+base_test_expectDenied("base_test_doc_draft_empty_review", "Review as OK", "Fill in the owner field before completing the task").
+base_test_expectDenied("base_test_doc_draft_empty_review", "Require changes", "Fill in the owner field before requiring changes").
+% A review task closed without a reviewer blocks approval, also for a relaxed
+% document, because the separation of duties cannot be checked.
+base_test_expectDenied("base_test_doc_review_no_owner", "Approve", "Fill in the owner field of the review task before approving").
+base_test_expectPolicy("base_test_doc_review_no_owner_review", "Reviewer is a required field").
+base_test_expectDenied("base_test_doc_relaxed_review_no_owner", "Approve", "Fill in the owner field of the review task before approving").
+base_test_expectPolicy("base_test_doc_relaxed_review_no_owner_review", "Reviewer is a required field").
+% Archive needs the owner and the approver, and for an approved document also
+% the review period.
+base_test_expectDenied("base_test_doc_draft_empty", "Archive", "Fill in the owner field before archiving").
+base_test_expectDenied("base_test_doc_draft_empty", "Archive", "Fill in the approver field before archiving").
+base_test_expectNotDenied("base_test_doc_draft_empty", "Archive", "Fill in the review period field before archiving").
+base_test_expectDenied("base_test_doc_approved_empty", "Archive", "Fill in the review period field before archiving").
+base_test_expectAllowed("base_test_doc_ready", "Archive").
+base_test_expectAllowed("base_test_doc_current", "Archive").
+% Archived documents and their review tasks have no policy checks.
+base_test_expectStatus("base_test_doc_archived_empty", "closed").
+base_test_expectStatus("base_test_doc_archived_empty_review", "closed").
 base_test_expectDenied("base_test_doc_reviewer_is_owner", "Approve", "Complete the review task(s) before approving").
 base_test_expectDenied("base_test_doc_reviewer_is_owner", "Approve", "Fix policy failures before approving").
 base_test_expectDenied("base_test_doc_reviewer_is_owner", "Approve", "Fix the policy failures of the review tasks before approving").
@@ -129,6 +152,7 @@ base_test_relaxed("base_test_doc_relaxed_approved_same_day").
 base_test_relaxed("base_test_doc_relaxed_reopened_earlier_failing").
 base_test_relaxed("base_test_doc_relaxed_approved_no_date").
 base_test_relaxed("base_test_doc_relaxed_draft_no_date").
+base_test_relaxed("base_test_doc_relaxed_review_no_owner").
 
 % A relaxed document also needs a review date on its last review, so that the
 % expiry of the review can be checked.
@@ -155,6 +179,15 @@ base_test_expectStatus("base_test_doc_relaxed_approved_changed", "closed").
 base_test_expectNotification("base_test_doc_relaxed_approved_changed", "Changed after approval").
 base_test_expectNoNotification("base_test_doc_relaxed_approved_same_day").
 base_test_expectNoNotification("base_test_doc_current").
+
+% Fields that a transition sets: base_test_expectSetsField(Identifier,
+% Transition, Field) and base_test_expectKeepsField(Identifier, Transition,
+% Field). "Changes implemented" keeps the review date of "Require changes",
+% the day when the reviewer reviewed the document.
+base_test_expectSetsField("base_test_doc_draft_empty_review", "Require changes", "base/fieldTypes/lastReviewed").
+base_test_expectSetsField("base_test_doc_draft_empty_review", "Done", "base/fieldTypes/lastReviewed").
+base_test_expectKeepsField("base_test_doc_draft_empty_review", "Changes implemented", "base/fieldTypes/lastReviewed").
+base_test_expectSetsField("base_test_doc_ready", "Approve", "base/fieldTypes/approvalDate").
 
 % Bind the expectations to the fixture cards
 
@@ -184,6 +217,8 @@ base_test_expected(Id) :- base_test_expectFieldEditAllowed(Id, _).
 base_test_expected(Id) :- base_test_relaxed(Id).
 base_test_expected(Id) :- base_test_expectNotification(Id, _).
 base_test_expected(Id) :- base_test_expectNoNotification(Id).
+base_test_expected(Id) :- base_test_expectSetsField(Id, _, _).
+base_test_expected(Id) :- base_test_expectKeepsField(Id, _, _).
 
 % A field-level policy check failure on one review task. Base has no such
 % check on review tasks, but other modules can add one.
@@ -263,5 +298,15 @@ base_test_failure(Id, @concatenate("unexpected notification: ", Title)) :-
     base_test_expectNoNotification(Id),
     base_test_fixture(Id, Card),
     notification(Card, "Document control", Title, _).
+
+base_test_failure(Id, @concatenate("field not set: ", Transition)) :-
+    base_test_expectSetsField(Id, Transition, Field),
+    base_test_fixture(Id, Card),
+    not onTransitionSetField(Card, Transition, Card, Field, _).
+
+base_test_failure(Id, @concatenate("field set: ", Transition)) :-
+    base_test_expectKeepsField(Id, Transition, Field),
+    base_test_fixture(Id, Card),
+    onTransitionSetField(Card, Transition, Card, Field, _).
 
 result((Subject, Reason)) :- base_test_failure(Subject, Reason).

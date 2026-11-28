@@ -11,6 +11,8 @@ onTransitionSetField(Card, "Mark as failed", Card, "base/fieldTypes/lastReviewed
     field(CardType, "workflow", "base/workflows/review").
 
 % base/workflows/reviewTask
+% "Changes implemented" keeps the date of "Require changes", the day when the
+% reviewer reviewed the document.
 
 onTransitionSetField(Card, "Require changes", Card, "base/fieldTypes/lastReviewed", @today()) :-
     base_projectCardType(Card, CardType),
@@ -23,11 +25,6 @@ onTransitionSetField(Card, "Done", Card, "base/fieldTypes/lastReviewed", @today(
     field(CardType, "workflow", "base/workflows/reviewTask").
 
 onTransitionSetField(Card, "Mark as done", Card, "base/fieldTypes/lastReviewed", @today()) :-
-    base_projectCardType(Card, CardType),
-    customField(CardType, "base/fieldTypes/lastReviewed"),
-    field(CardType, "workflow", "base/workflows/reviewTask").
-
-onTransitionSetField(Card, "Changes implemented", Card, "base/fieldTypes/lastReviewed", @today()) :-
     base_projectCardType(Card, CardType),
     customField(CardType, "base/fieldTypes/lastReviewed"),
     field(CardType, "workflow", "base/workflows/reviewTask").

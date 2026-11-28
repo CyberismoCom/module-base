@@ -95,9 +95,11 @@ base_documentLatestReview(Document, ReviewTask) :-
     not base_documentNewerReview(Document, Closed).
 
 % The reviews that the rules check: the open ones, and for a draft the
-% current ones, or for other states the latest one.
+% current ones, or for an approved document the latest one. The rules do not
+% check the reviews of archived documents.
 base_documentCheckedReview(Document, ReviewTask) :-
-    base_documentPendingReview(Document, ReviewTask).
+    base_documentPendingReview(Document, ReviewTask),
+    not field(Document, "workflowState", "Archived").
 
 base_documentCheckedReview(Document, ReviewTask) :-
     base_documentCurrentReview(Document, ReviewTask),
@@ -105,7 +107,7 @@ base_documentCheckedReview(Document, ReviewTask) :-
 
 base_documentCheckedReview(Document, ReviewTask) :-
     base_documentLatestReview(Document, ReviewTask),
-    not field(Document, "workflowState", "Draft").
+    field(Document, "workflowState", "Approved").
 
 % A review that is closed as done and has a review date.
 base_documentDoneReview(Document, ReviewTask, LastReviewed) :-
@@ -154,6 +156,15 @@ transitionDenied(Document, "Approve", "Fix the policy failures of the review tas
     base_documentCheckedReview(Document, ReviewTask),
     base_policyCheckFailure(ReviewTask, _, _, _).
 
+% Without a reviewer, the separation of duties cannot be checked.
+base_documentReviewWithoutReviewer(Document, ReviewTask) :-
+    base_documentCheckedReview(Document, ReviewTask),
+    field(ReviewTask, "workflowState", "Closed as done"),
+    not field(ReviewTask, "base/fieldTypes/owner", _).
+
+transitionDenied(Document, "Approve", "Fill in the owner field of the review task before approving") :-
+    base_documentReviewWithoutReviewer(Document, _).
+
 transitionDenied(Document, "Approve", "Fill in the owner field before approving") :-
     base_document(Document),
     not field(Document, "base/fieldTypes/owner", _).
@@ -168,6 +179,25 @@ transitionDenied(Document, "Approve", "Fill in the information classification fi
 
 onTransitionSetField(Document, "Approve", Document, "base/fieldTypes/approvalDate", @today) :-
     base_document(Document).
+
+% Archive
+
+% The rules do not check archived documents, so the data must be complete
+% before archiving. A draft can be archived without approval.
+transitionDenied(Document, "Archive", "Fill in the owner field before archiving") :-
+    base_document(Document),
+    not field(Document, "base/fieldTypes/owner", _).
+
+transitionDenied(Document, "Archive", "Fill in the approver field before archiving") :-
+    base_document(Document),
+    not field(Document, "base/fieldTypes/approver", _).
+
+transitionDenied(Document, "Archive", "Fill in the review period field before archiving") :-
+    base_document(Document),
+    field(Document, "workflowState", "Approved"),
+    base_projectCardType(Document, CardType),
+    customField(CardType, "base/fieldTypes/reviewPeriod"),
+    not field(Document, "base/fieldTypes/reviewPeriod", _).
 
 % Editing approved and archived documents
 
@@ -199,7 +229,19 @@ transitionDenied(ReviewTask, "Start progress", "Fill in the owner field before s
     base_projectCardType(ReviewTask, "base/cardTypes/reviewTask"),
     not field(ReviewTask, "base/fieldTypes/owner", _).
 
-transitionDenied(ReviewTask, "Done", "Fill in the owner field before completing the task" ):-
+% The owner of a review task is the reviewer. The transitions that close a
+% review task or record its result need the reviewer.
+base_reviewTaskClosingTransition("Done").
+base_reviewTaskClosingTransition("Mark as done").
+base_reviewTaskClosingTransition("Changes implemented").
+base_reviewTaskClosingTransition("Review as OK").
+
+transitionDenied(ReviewTask, Transition, "Fill in the owner field before completing the task" ):-
+    base_reviewTaskClosingTransition(Transition),
+    base_projectCardType(ReviewTask, "base/cardTypes/reviewTask"),
+    not field(ReviewTask, "base/fieldTypes/owner", _).
+
+transitionDenied(ReviewTask, "Require changes", "Fill in the owner field before requiring changes" ):-
     base_projectCardType(ReviewTask, "base/cardTypes/reviewTask"),
     not field(ReviewTask, "base/fieldTypes/owner", _).
 
@@ -207,12 +249,12 @@ transitionDenied(ReviewTask, "Done", "Fill in the owner field before completing 
 
 policyCheckFailure(Document, "Document control", "Owner is a required field", "Fill in the owner field.", "base/fieldTypes/owner"):-
     base_document(Document),
-    not field(Document, "workflowStateCategory", "initial"),
+    field(Document, "workflowState", "Approved"),
     not field(Document, "base/fieldTypes/owner", _).
 
 policyCheckFailure(Document, "Document control", "Approver is a required field", "Fill in the approver field.", "base/fieldTypes/approver"):-
     base_document(Document),
-    not field(Document, "workflowStateCategory", "initial"),
+    field(Document, "workflowState", "Approved"),
     not field(Document, "base/fieldTypes/approver", _).
 
 % A draft can be archived without approval, so only approved documents need
@@ -227,7 +269,7 @@ policyCheckFailure(Document, "Document control", "Review period is a required fi
     base_document(Document),
     base_projectCardType(Document, CardType),
     customField(CardType, "base/fieldTypes/reviewPeriod"),
-    not field(Document, "workflowStateCategory", "initial"),
+    field(Document, "workflowState", "Approved"),
     not field(Document, "base/fieldTypes/reviewPeriod", _).
 
 policyCheckFailure(Document, "Document control", "Review task missing", "Add a review task and complete it.") :-
@@ -235,7 +277,7 @@ policyCheckFailure(Document, "Document control", "Review task missing", "Add a r
     field(Document, "workflowState", "Approved"),
     not base_documentHasReview(Document).
 
-policyCheckFailure(Document, "Document control", "The review subtasks of approved documents must be closed", "Complete review task(s)" ):-
+policyCheckFailure(Document, "Document control", "Review task not completed", "Complete the review tasks, or close the review tasks that are not needed as not applicable." ):-
     base_documentHasPendingReview(Document),
     field(Document, "workflowState", "Approved").
 
@@ -288,6 +330,9 @@ policyCheckFailure(ReviewTask, "Document control", "Last reviewed is a required 
     base_documentCheckedReview(_, ReviewTask),
     field(ReviewTask, "workflowState", "Closed as done"),
     not field(ReviewTask, "base/fieldTypes/lastReviewed", _).
+
+policyCheckFailure(ReviewTask, "Document control", "Reviewer is a required field", "Fill in the owner field. The owner of a review task is the reviewer.", "base/fieldTypes/owner") :-
+    base_documentReviewWithoutReviewer(_, ReviewTask).
 
 % Separation of duties. The check fails on the document and on the review task.
 

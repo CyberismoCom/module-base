@@ -11,6 +11,7 @@ A module can apply these rules to its own document card types with `base_control
 * The document has a review task. A review task that is closed as not applicable does not count.
 * All its review tasks are closed as done.
 * If the document was reopened, a review task was closed after the reopen. Reviews closed before the reopen are earlier reviews, and the rules for approval ignore them.
+* Each review task of the current approval cycle that is closed as done has an owner (the reviewer).
 * None of the review tasks of the current approval cycle has a policy check failure.
 * The owner, the approver, and the information classification are set.
 * The document has no policy check failures.
@@ -21,24 +22,32 @@ A draft that was changed after its last review shows the notification "Changed a
 
 == Review tasks
 
-The owner of a review task is the reviewer. A review task needs an owner before "Start progress" and "Done". The reviewer must not be the owner or the approver of the document. When they are the same person, both cards fail the policy check "Reviewer cannot be the same as document owner" or "Reviewer cannot be the same as document approver".
+The owner of a review task is the reviewer. A review task needs an owner before "Start progress", "Require changes", and the transitions that close it as done. A review task that is closed as done without an owner fails the policy check "Reviewer is a required field". The reviewer must not be the owner or the approver of the document. When they are the same person, both cards fail the policy check "Reviewer cannot be the same as document owner" or "Reviewer cannot be the same as document approver".
 
 The transitions that close a review task set its "Last reviewed" date to the current date. A review task that is closed as done needs this date. Without it, the review task fails the policy check "Last reviewed is a required field".
 
-For minor comments, the reviewer can use "Require changes". The owner updates the document, and "Changes implemented" closes the review task after the change.
+For minor comments, the reviewer can use "Require changes". The owner updates the document, and "Changes implemented" closes the review task after the change. The review date stays at the day of "Require changes", because that is the day when the reviewer reviewed the document. If the changes take a long time, the review can expire soon after approval.
+
+"Review as not applicable" closes a review task that is not needed. The rules ignore these review tasks.
 
 == What the rules check
 
-The rules check the open review tasks and the review tasks of the current approval cycle. For an approved or archived document, that is the review task that was closed last.
+The rules check the open review tasks and the review tasks of the current approval cycle. For an approved document, that is the review task that was closed last.
 
-A document that is not a draft fails a policy check when its owner or approver is missing. An approved document fails a policy check when its approval date is missing. A document of a card type that has the field "Review period" fails a policy check when the review period is missing and the document is not a draft.
+An approved document fails a policy check when its owner, approver, or approval date is missing. It also fails a policy check when its card type has the field "Review period" and the review period is missing.
 
 An approved document also fails a policy check in these cases:
 
 * It has no review task: "Review task missing".
-* One of its review tasks is not closed as done: "The review subtasks of approved documents must be closed".
+* One of its review tasks is not closed: "Review task not completed". A review task closed as not applicable is closed, but it does not count as a review.
 * A review task that the rules check has a policy check failure: "Failing policy checks in a review task".
 * All its closed reviews are older than the review period: "Review has expired". Complete a new review to fix it.
+
+== Archive a document
+
+"Archive" is denied until the owner and the approver are set. An approved document also needs a review period, if its card type has the field. A draft can be archived without approval.
+
+The rules do not check archived documents and their review tasks, so an archived document has no policy check failures.
 
 == Strict and relaxed document control
 
