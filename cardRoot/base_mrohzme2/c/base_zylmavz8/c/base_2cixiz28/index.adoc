@@ -33,7 +33,7 @@ For minor comments, the reviewer can use "Require changes". The owner updates th
 
 == What the rules check
 
-The rules check the open review tasks and the review tasks of the current approval cycle. For an approved document, that is the review task that was closed last.
+The rules check the open review tasks and the review tasks of the current approval cycle. For an approved document, that is the review task that was closed last. The same applies to a reopened relaxed draft that has no new review.
 
 An approved document fails a policy check when its owner, approver, or approval date is missing. It also fails a policy check when its card type has the field "Review period" and the review period is missing.
 
@@ -55,7 +55,7 @@ The rules do not check archived documents and their review tasks, so an archived
 Document control is strict by default. A project or module can relax it for some documents with `base_relaxedDocumentControl(Document)`. For a relaxed document:
 
 * An approved or archived document can be edited.
-* A reopened document does not need a new review before "Approve".
+* A reopened document does not need a new review before "Approve". The rules then check the review that was closed last, because the document will be approved with it. The draft shows the same failures as the approved document would.
 * A failing review task does not block "Approve".
 
 The other rules stay. The last review of a relaxed document must have a review date: without it, "Approve" is denied, and an approved document fails the policy check "Review date missing". An approved document that was changed on a later day than its approval date shows the notification "Changed after approval".

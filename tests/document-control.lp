@@ -158,6 +158,8 @@ base_test_relaxed("base_test_doc_relaxed_reopened_earlier_failing").
 base_test_relaxed("base_test_doc_relaxed_approved_no_date").
 base_test_relaxed("base_test_doc_relaxed_draft_no_date").
 base_test_relaxed("base_test_doc_relaxed_review_no_owner").
+base_test_relaxed("base_test_doc_relaxed_reopened_ok").
+base_test_relaxed("base_test_doc_relaxed_reopened_changed_review").
 
 % A relaxed document also needs a review date on its last review, so that the
 % expiry of the review can be checked.
@@ -168,11 +170,20 @@ base_test_expectDenied("base_test_doc_relaxed_draft_no_date", "Approve", "Fill i
 base_test_expectPolicy("base_test_doc_relaxed_draft_no_date_review", "Last reviewed is a required field").
 
 % A relaxed draft can be approved after a change, and with a failing review.
-% A reopened relaxed draft needs no new review, and its earlier reviews do not
-% count.
 base_test_expectAllowed("base_test_doc_relaxed_edited_after_review", "Approve").
 base_test_expectNotification("base_test_doc_relaxed_edited_after_review", "Changed after the review").
-base_test_expectAllowed("base_test_doc_relaxed_reopened_earlier_failing", "Approve").
+% A reopened relaxed draft needs no new review. The rules check the latest
+% review before "Approve", because the document will be approved with it.
+% Then the draft shows the same failures as the approved document.
+base_test_expectAllowed("base_test_doc_relaxed_reopened_ok", "Approve").
+base_test_expectDenied("base_test_doc_relaxed_reopened_earlier_failing", "Approve", "Fix policy failures before approving").
+base_test_expectPolicy("base_test_doc_relaxed_reopened_earlier_failing", "Reviewer cannot be the same as document approver").
+base_test_expectPolicy("base_test_doc_relaxed_reopened_earlier_failing_review", "Reviewer cannot be the same as document approver").
+base_test_expectDenied("base_test_doc_relaxed_reopened_changed_review", "Approve", "Fix policy failures before approving").
+base_test_expectDenied("base_test_doc_relaxed_reopened_changed_review", "Approve", "Fill in the review date of the review task before approving").
+base_test_expectPolicy("base_test_doc_relaxed_reopened_changed_review", "Reviewer cannot be the same as document owner").
+base_test_expectPolicy("base_test_doc_relaxed_reopened_changed_review_review", "Reviewer cannot be the same as document owner").
+base_test_expectPolicy("base_test_doc_relaxed_reopened_changed_review_review", "Last reviewed is a required field").
 base_test_expectAllowed("base_test_doc_relaxed_review_field_failure", "Approve").
 base_test_expectPolicy("base_test_doc_relaxed_review_field_failure_review", "Test field failure").
 % A relaxed approved document can be edited, and a change on a later day than

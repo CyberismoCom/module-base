@@ -95,7 +95,8 @@ base_documentLatestReview(Document, ReviewTask) :-
     not base_documentNewerReview(Document, Closed).
 
 % The reviews that the rules check: the open ones, and for a draft the
-% current ones, or for an approved document the latest one. The rules do not
+% current ones, or for an approved document the latest one. A relaxed draft
+% without a current review checks the latest one. The rules do not
 % check the reviews of archived documents.
 base_documentCheckedReview(Document, ReviewTask) :-
     base_documentPendingReview(Document, ReviewTask),
@@ -108,6 +109,15 @@ base_documentCheckedReview(Document, ReviewTask) :-
 base_documentCheckedReview(Document, ReviewTask) :-
     base_documentLatestReview(Document, ReviewTask),
     field(Document, "workflowState", "Approved").
+
+% A relaxed draft can be approved without a new review after a reopen. Then
+% check the review that it will be approved with, so that the draft shows the
+% same failures as the approved document.
+base_documentCheckedReview(Document, ReviewTask) :-
+    base_documentRelaxed(Document),
+    field(Document, "workflowState", "Draft"),
+    not base_documentHasCurrentReview(Document),
+    base_documentLatestReview(Document, ReviewTask).
 
 % A review that is closed as done and has a review date.
 base_documentDoneReview(Document, ReviewTask, LastReviewed) :-
