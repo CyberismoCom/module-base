@@ -10,4 +10,6 @@ The page shows the report "Usage metrics" (`base/reports/usageMetrics`). The rep
 
 The modules decide which cards are hidden, and the rules can depend on where the report runs. For example, an exported site hides test content. The numbers of hidden cards can therefore differ between the app and an export.
 
+A second table shows the number of cards of each card type, with the highest numbers first. It has all cards of the project, also the hidden cards. A card type that has no cards in the project is not in the table.
+
 To show the numbers on another card, add the report to the content of the card with the report macro. The report has no parameters of its own.

@@ -36,4 +36,19 @@
 |===
 
 The modules decide which cards are hidden, and the rules can depend on where the report runs. For example, an exported site hides test content. The numbers of hidden cards can therefore differ between the app and an export.
+
+== Cards by card type
+
+[cols="5,1",options="header"]
+|===
+|Card type |Cards
+
+{{#each this.cardTypes}}
+|{{#if this.displayName}}{{this.displayName}}{{else}}`{{this.cardType}}`{{/if}}
+|{{this.count}}
+
+{{/each}}
+|===
+
+The table has all cards of the project, also the hidden cards. A card type that has no cards in the project is not in the table.
 {{/each}}

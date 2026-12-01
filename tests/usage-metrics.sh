@@ -13,7 +13,10 @@
 #   - "External items" is 0, because this module has no connector,
 #   - "Cards and external items" is the sum of the two,
 #   - "Cards that are not hidden" and "Hidden cards" add up to "Cards",
-#   - some cards are hidden (the checklist items of the test content).
+#   - some cards are hidden (the checklist items of the test content),
+#   - the table of card types has the highest numbers first, its numbers add
+#     up to "Cards", and the number of pages is the number of page cards in
+#     cardRoot.
 #
 # The test passes when it prints "PASS" and exits with 0.
 
@@ -67,6 +70,20 @@ done
 [ "$total" -eq $((cards + items)) ] || fail "the sum is $total, expected $((cards + items))"
 [ $((visible + hidden)) -eq "$cards" ] || fail "$visible not hidden and $hidden hidden do not add up to $cards"
 [ "$hidden" -gt 0 ] || fail "no hidden cards, but the checklist items of the test content are hidden"
+
+# The rows of the table of card types, as "<number> <card type>" lines.
+sed -n '/^== Cards by card type/,$p' "$OUT/report.adoc" |
+  awk '/^\|===/ { table++; next } table == 1 && /^\|/ && !/^\|Card type/ { sub(/^\|/, ""); if (name == "") name = $0; else { print $0, name; name = "" } }' >"$OUT/types.txt"
+
+[ -s "$OUT/types.txt" ] || fail "the table of card types is empty"
+typeSum="$(awk '{ sum += $1 } END { print sum + 0 }' "$OUT/types.txt")"
+[ "$typeSum" -eq "$cards" ] || fail "the card types add up to $typeSum, expected $cards"
+if ! sort -c -s -k1,1nr "$OUT/types.txt" 2>/dev/null; then
+  fail "the table of card types does not have the highest numbers first"
+fi
+pages="$(awk '$2 == "Page" && NF == 2 { print $1 }' "$OUT/types.txt")"
+expectedPages="$(grep -l '"cardType": "base/cardTypes/page"' $(find cardRoot -name index.json) | wc -l | tr -d ' ')"
+[ "${pages:-0}" -eq "$expectedPages" ] || fail "Page has ${pages:-no} cards in the table, expected $expectedPages"
 
 if [ "$failed" -eq 0 ]; then
   echo "PASS"

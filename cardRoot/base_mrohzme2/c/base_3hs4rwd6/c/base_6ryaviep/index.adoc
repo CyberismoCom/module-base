@@ -29,7 +29,7 @@ Four shell tests check what the logic programs cannot see. Run them from the roo
 * `tests/checklist-report.sh` exports a checklist fixture as AsciiDoc and PDF, and checks the output of the checklist report.
 * `tests/module-documentation-links.sh` checks that the content of the documentation cards refers only to documentation cards, and not to the test content.
 * `tests/progress-widgets.sh` exports the test pages of the progress tiles widget and the steps widget as AsciiDoc, and checks that each widget renders without warnings.
-* `tests/usage-metrics.sh` runs the usage metrics report on its test page, and checks the numbers against the cards in `cardRoot`.
+* `tests/usage-metrics.sh` runs the usage metrics report on its test page, and checks the numbers and the table of card types against the cards in `cardRoot`.
 
 ----
 tests/checklist-report.sh
