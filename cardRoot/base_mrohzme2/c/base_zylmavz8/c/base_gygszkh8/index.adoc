@@ -1,0 +1,13 @@
+The template "Usage metrics" (`base/templates/usageMetrics`) makes one page that shows how much content a project has. Create the page anywhere in the project. One page is enough, because the numbers are for the whole project.
+
+The page shows the report "Usage metrics" (`base/reports/usageMetrics`). The report has four score cards and a table with these numbers:
+
+* *Cards*: all cards of the project. The cards of templates are not included.
+* *External items*: the items that connectors bring from other systems.
+* *Cards and external items*: the sum of the two numbers above.
+* *Cards that are not hidden*: the cards that the navigation tree shows.
+* *Hidden cards*: the cards that the navigation tree does not show. When a card is hidden, its descendants are hidden too.
+
+The modules decide which cards are hidden, and the rules can depend on where the report runs. For example, an exported site hides test content. The numbers of hidden cards can therefore differ between the app and an export.
+
+To show the numbers on another card, add the report to the content of the card with the report macro. The report has no parameters of its own.

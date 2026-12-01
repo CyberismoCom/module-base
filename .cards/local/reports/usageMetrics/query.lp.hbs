@@ -1,0 +1,23 @@
+% Usage metrics of the whole project. The report does not use the card key.
+
+% One synthetic result node carries the counts.
+result(result).
+
+% The cards of the project. Template cards are not counted.
+resultField(result, "cards", Count, "integer") :-
+    Count = #count { Card : projectCard(Card) }.
+
+% The items that connectors bring from other systems.
+resultField(result, "externalItems", Count, "integer") :-
+    Count = #count { Item : externalItem(Item) }.
+
+resultField(result, "total", Cards + Items, "integer") :-
+    Cards = #count { Card : projectCard(Card) },
+    Items = #count { Item : externalItem(Item) }.
+
+% hiddenInTreeView also holds for the descendants of a hidden card.
+resultField(result, "visibleCards", Count, "integer") :-
+    Count = #count { Card : projectCard(Card), not hiddenInTreeView(Card) }.
+
+resultField(result, "hiddenCards", Count, "integer") :-
+    Count = #count { Card : projectCard(Card), hiddenInTreeView(Card) }.
