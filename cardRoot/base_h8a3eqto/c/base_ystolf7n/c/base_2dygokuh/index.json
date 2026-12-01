@@ -1,0 +1,14 @@
+{
+    "rank": "0|qp",
+    "workflowState": "Draft",
+    "createdAt": "2026-11-20T10:00:00.000Z",
+    "links": [],
+    "cardType": "base/cardTypes/controlledDocument",
+    "title": "Relaxed: review closed without a reviewer",
+    "base/fieldTypes/informationClassification": "internal",
+    "base/fieldTypes/identifier": "base_test_doc_relaxed_review_no_owner",
+    "base/fieldTypes/reviewPeriod": 36500,
+    "base/fieldTypes/owner": "owner@example.com",
+    "base/fieldTypes/approver": "approver@example.com",
+    "lastUpdated": "2026-11-20T10:00:00.000Z"
+}

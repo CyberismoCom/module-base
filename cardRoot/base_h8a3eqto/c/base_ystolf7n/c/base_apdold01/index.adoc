@@ -1,0 +1,1 @@
+Expected: the approval date is from an earlier approval, so "Approve" can set it, and it can be edited. This is the state while "Approve" runs on a later day.

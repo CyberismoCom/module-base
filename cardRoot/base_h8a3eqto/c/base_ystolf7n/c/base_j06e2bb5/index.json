@@ -1,0 +1,13 @@
+{
+    "rank": "0|qq",
+    "workflowState": "Archived",
+    "createdAt": "2026-11-20T10:00:00.000Z",
+    "links": [],
+    "cardType": "base/cardTypes/controlledDocument",
+    "title": "Archived with missing data",
+    "base/fieldTypes/informationClassification": "internal",
+    "base/fieldTypes/identifier": "base_test_doc_archived_empty",
+    "base/fieldTypes/owner": "owner@example.com",
+    "lastTransitioned": "2026-11-02T09:00:00.000Z",
+    "lastUpdated": "2026-11-20T10:00:00.000Z"
+}
