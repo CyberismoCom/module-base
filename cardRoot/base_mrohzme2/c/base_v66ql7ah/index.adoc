@@ -1,5 +1,42 @@
 The changes in each version, newest first.
 
+== 1.12.1
+
+* The release notes of 1.12.0 are added. Version 1.12.0 came out without them.
+
+No migration is needed.
+
+== 1.12.0
+
+Usage metrics:
+
+* The report "Usage metrics" (`base/reports/usageMetrics`) shows how much content a project has: the number of cards, external items, and hidden cards, and the number of cards of each card type.
+* The template "Usage metrics" (`base/templates/usageMetrics`) makes one page that shows the report.
+
+Document control:
+
+* A module can apply the document control rules to its own document card types. It registers each card type with `base_controlledDocumentCardType`.
+* A reopened document needs a new review before "Approve". "Review as OK" on the existing review task is enough. The rules ignore the reviews that were closed before the reopen.
+* A draft that was changed after its last review shows the notification "Changed after the review". The change does not block "Approve".
+* A policy check failure in one review task blocks "Approve". Before, only failures in all review tasks blocked it.
+* "Approve" is denied when all reviews that are closed as done are older than the review period. Before, the document was approved and failed "Review has expired" at once.
+* Approved and archived documents lock their title, their fields, and their approval date. The content was already locked.
+* The owner of a review task is the reviewer. "Require changes" and the transitions that close a review task as done need the owner. "Approve" needs the owner of each review task that the rules check.
+* A review task that is closed as done needs a review date. Without it, the review task fails the new policy check "Last reviewed is a required field".
+* The reviewer cannot be the approver of the document. The new policy check "Reviewer cannot be the same as document approver" fails on the document and on the review task.
+* A review task that is closed as not applicable does not count as a review, and it no longer blocks "Approve". "Review as not applicable" is not available for a review task that is already closed as not applicable.
+* "Archive" needs the owner and the approver of the document. An approved document also needs a review period, if its card type has the field. Archived documents and their review tasks have no policy check failures.
+* Only approved documents need an approval date. A draft that is archived without approval no longer fails a policy check.
+* A project or a module can relax document control for some documents with `base_relaxedDocumentControl`. A relaxed document can be edited after approval, except its approval date. It does not need a new review after a reopen, and a failing review task does not block "Approve". A relaxed approved document that was changed on a later day than its approval shows the notification "Changed after approval".
+* Four messages have new text. "Approval date is a mandatory field" is now "Approval date is a required field". "The review subtasks of approved documents must be closed" is now "Review task not completed". "Failing policy checks in all review tasks" is now "Failing policy checks in a review task". "Fix policy failures in at least one of the review subtask(s) before approving" is now "Fix the policy failures of the review tasks before approving".
+* The page "Document control" describes the new rules, and the predicates `base_controlledDocumentCardType` and `base_relaxedDocumentControl` have cards under "Shared predicates".
+
+Tests:
+
+* The test `tests/document-control.lp` has 27 new fixtures. The new test `tests/usage-metrics.sh` checks the usage metrics report.
+
+No migration is needed. After the update, an approved document can fail a policy check that it passed before. This happens when its latest review has no review date, has no owner, or fails a policy check, and when the reviewer is also the approver. A module or a project that matches the old text of a message in its rules or tests must use the new text. To keep the earlier, less strict behaviour for some documents, use `base_relaxedDocumentControl`.
+
 == 1.11.0
 
 * The widget "Progress tiles" (`base/reports/progressTilesWidget`) fits the content column of the app at a window width of 1280 pixels. It is at most 640 pixels wide. With six to eight tiles, the tiles get narrower, and more than eight tiles wrap into rows of the same length. Long labels break into two lines and get smaller when they do not fit. The widget is now a Vega chart, not a Vega-Lite chart.
