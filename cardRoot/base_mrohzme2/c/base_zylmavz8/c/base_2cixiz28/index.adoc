@@ -19,7 +19,7 @@ A module can apply these rules to its own document card types with `base_control
 
 A draft that was changed after its last review shows the notification "Changed after the review". The change does not block "Approve". The approver decides whether the change needs a new review.
 
-"Approve" sets the approval date to the current date. An approved or archived document cannot be edited: its content, its title, and its fields are locked. The approval date stays editable, because "Approve" sets it. To change the document, reopen it. "Reopen" sets it back to Draft, and the document then needs a new review.
+"Approve" sets the approval date to the current date. An approved or archived document cannot be edited: its content, its title, and its fields are locked. Nobody can edit the approval date of an approved or archived document, also when document control is relaxed. "Approve" sets a new approval date when the document is approved again. To change the document, reopen it. "Reopen" sets it back to Draft, and the document then needs a new review.
 
 == Review tasks
 
@@ -54,7 +54,7 @@ The rules do not check archived documents and their review tasks, so an archived
 
 Document control is strict by default. A project or module can relax it for some documents with `base_relaxedDocumentControl(Document)`. For a relaxed document:
 
-* An approved or archived document can be edited.
+* An approved or archived document can be edited, except its approval date.
 * A reopened document does not need a new review before "Approve". The rules then check the review that was closed last, because the document will be approved with it. The draft shows the same failures as the approved document would.
 * A failing review task does not block "Approve".
 

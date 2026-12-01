@@ -242,6 +242,22 @@ editingFieldDenied(Document, Field, Message) :-
     customField(CardType, Field),
     not onTransitionSetField(Document, "Approve", Document, Field, _).
 
+% The approval date is a record of the approval, so it is locked for strict
+% and relaxed documents. "Approve" must still set it, so the lock of an
+% approved document starts when the date is on the day of the last
+% transition or later. During "Approve", the date is missing or from an
+% earlier approval.
+editingFieldDenied(Document, "base/fieldTypes/approvalDate", "You cannot edit the approval date") :-
+    base_document(Document),
+    field(Document, "workflowState", "Approved"),
+    field(Document, "base/fieldTypes/approvalDate", ApprovalDate),
+    field(Document, "lastTransitioned", LastTransitioned),
+    @concatenate(ApprovalDate, "T23:59:59.999Z") >= LastTransitioned.
+
+editingFieldDenied(Document, "base/fieldTypes/approvalDate", "You cannot edit the approval date") :-
+    base_document(Document),
+    field(Document, "workflowState", "Archived").
+
 % Review tasks
 
 transitionDenied(ReviewTask, "Start progress", "Fill in the owner field before starting progress" ):-

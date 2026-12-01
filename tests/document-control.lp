@@ -147,6 +147,14 @@ base_test_expectFieldEditDenied("base_test_doc_current", "base/fieldTypes/owner"
 base_test_expectFieldEditDenied("base_test_doc_archived", "base/fieldTypes/reviewPeriod", "You cannot edit archived documents").
 base_test_expectFieldEditAllowed("base_test_doc_ready", "title").
 base_test_expectFieldEditAllowed("base_test_doc_ready", "base/fieldTypes/owner").
+% The approval date is locked for strict and relaxed documents. It stays
+% editable while "Approve" runs on a later day than the earlier approval, so
+% that "Approve" can set it.
+base_test_expectFieldEditDenied("base_test_doc_current", "base/fieldTypes/approvalDate", "You cannot edit the approval date").
+base_test_expectFieldEditDenied("base_test_doc_archived", "base/fieldTypes/approvalDate", "You cannot edit the approval date").
+base_test_expectFieldEditDenied("base_test_doc_relaxed_approved_changed", "base/fieldTypes/approvalDate", "You cannot edit the approval date").
+base_test_expectFieldEditAllowed("base_test_doc_ready", "base/fieldTypes/approvalDate").
+base_test_expectFieldEditAllowed("base_test_doc_approving_again", "base/fieldTypes/approvalDate").
 
 % Relaxed document control: base_test_relaxed(Identifier) turns it on for a
 % fixture.
