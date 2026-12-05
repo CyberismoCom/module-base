@@ -18,8 +18,8 @@ base_recurringTask(Task) :-
     base_projectCardType(Task, "base/cardTypes/annualTask").
 
 % A card or an external item that is closed, but its work was not done. Base
-% derives it for its own cards. A project or module adds rules for its
-% external items, for example from the resolution of a Jira issue.
+% derives it for its own cards. Connectors generate it for external items, and
+% a project or module can add its own rules.
 base_closedNotApplicable(Card) :-
     card(Card),
     field(Card, "workflowState", "Closed as not applicable").

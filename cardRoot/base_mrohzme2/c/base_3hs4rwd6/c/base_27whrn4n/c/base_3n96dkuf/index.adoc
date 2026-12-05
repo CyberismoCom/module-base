@@ -8,7 +8,7 @@
 
 Base adds this fact for every card in the workflow state "Closed as not applicable". The workflows of tasks, recurring tasks, and review tasks have this state.
 
-A connector gives external items the field `workflowStateCategory`, but it cannot tell base which items were not done. A project or module adds rules for its external items. For example, for Jira issues with the resolution "Won't Do" or "Duplicate":
+For external items, the connector generates the fact. The connector contract of Cyberismo says how: the connector reads from its configuration which closed items were not done, for example a list of statuses and resolutions. A project or module can also add its own rules. For example, for Jira issues with the resolution "Won't Do" or "Duplicate":
 
 ----
 base_closedNotApplicable(Item) :-
