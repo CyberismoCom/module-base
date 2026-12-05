@@ -11,7 +11,6 @@ and base_checklistReview/1. Each one has a predicate card in the base
 documentation, under "For module authors" > "Shared predicates".
 *%
 
-base_checklistResultValue("open"; "ok"; "deviation"; "notApplicable").
 base_checklistResultNeedsComment("deviation"; "notApplicable").
 
 base_checklistItem(Item, Checklist) :-
@@ -71,7 +70,7 @@ base_checklistResult(Checklist, "ok") :-
 
 base_checklistItemCount(Checklist, Result, Count) :-
     base_checklist(Checklist),
-    base_checklistResultValue(Result),
+    enumValue("base/fieldTypes/checklistResult", Result),
     Count = #count {
         Item : base_checklistItem(Item, Checklist),
                base_checklistItemResult(Item, Result)
@@ -124,13 +123,6 @@ field(Review, "progress", 100 * Complete / Total) :-
 
 % A review passes only when its checklist is complete
 
-base_checklistCommentMissingCount(Checklist, Count) :-
-    base_checklist(Checklist),
-    Count = #count {
-        Item : base_checklistItem(Item, Checklist),
-               base_checklistItemCommentMissing(Item)
-    }.
-
 transitionDenied(
     Review,
     "Mark as passed",
@@ -141,7 +133,10 @@ transitionDenied(
         base_checklistReview(Review),
         not base_checklistComplete(Review),
         base_checklistItemCount(Review, "open", Open),
-        base_checklistCommentMissingCount(Review, Missing).
+        Missing = #count {
+            Item : base_checklistItem(Item, Review),
+                   base_checklistItemCommentMissing(Item)
+        }.
 
 % A review that passed with deviations shows them as a notification, not as a
 % policy check failure. A policy check failure would make the review count as
