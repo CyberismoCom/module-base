@@ -1,5 +1,5 @@
 %* Assertion tests for tasks (base/calculations/task), including
-base_closedNotApplicable, and adoption steps
+closedNotApplicable, and adoption steps
 (base/calculations/adoptionStep)
 
 Run from the project root:
@@ -118,12 +118,12 @@ base_test_failure(Id, @concatenate("denied: ", Transition)) :-
 base_test_failure(Id, "not closed as not applicable") :-
     base_test_expectClosedNotApplicable(Id),
     base_test_fixture(Id, Card),
-    not base_closedNotApplicable(Card).
+    not closedNotApplicable(Card).
 
 base_test_failure(Id, "closed as not applicable") :-
     base_test_expectNotClosedNotApplicable(Id),
     base_test_fixture(Id, Card),
-    base_closedNotApplicable(Card).
+    closedNotApplicable(Card).
 
 base_test_failure(Higher, @concatenate("not higher than ", Lower)) :-
     base_test_expectGreater(Higher, Lower),
