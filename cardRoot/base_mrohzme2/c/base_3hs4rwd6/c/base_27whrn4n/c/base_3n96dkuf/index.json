@@ -1,0 +1,13 @@
+{
+    "rank": "0|u",
+    "workflowState": "Ready",
+    "createdAt": "2026-12-05T20:21:08.699Z",
+    "links": [],
+    "cardType": "base/cardTypes/predicate",
+    "title": "base_closedNotApplicable(Item)",
+    "templateCardKey": "base_weu9g7lz",
+    "lastUpdated": "2026-12-05T20:21:28.696Z",
+    "base/fieldTypes/category": "Tasks",
+    "base/fieldTypes/briefDescription": "A card or an external item is closed without the work being done",
+    "lastTransitioned": "2026-12-05T20:21:28.696Z"
+}
