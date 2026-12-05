@@ -1,4 +1,5 @@
-%* Assertion tests for tasks (base/calculations/task) and adoption steps
+%* Assertion tests for tasks (base/calculations/task), including
+closedNotApplicable, and adoption steps
 (base/calculations/adoptionStep)
 
 Run from the project root:
@@ -36,6 +37,14 @@ base_test_expectStatus("base_test_task_nostep", "initial").
 base_test_expectDenied("base_test_task_no_justification", "Review as not applicable").
 base_test_expectAllowed("base_test_task_justification", "Review as not applicable").
 
+% Closed without the work being done: base_test_expectClosedNotApplicable(Identifier)
+% and base_test_expectNotClosedNotApplicable(Identifier).
+base_test_expectClosedNotApplicable("base_test_task_not_applicable").
+base_test_expectNotClosedNotApplicable("base_test_task_closed_overdue").
+base_test_expectNotClosedNotApplicable("base_test_task_review_current").
+base_test_expectNotClosedNotApplicable("base_test_task_justification").
+base_test_expectStatus("base_test_task_not_applicable", "closed").
+
 % Adoption steps: base_test_expectGreater(Higher, Lower) and
 % base_test_expectNotGreater(Card1, Card2).
 base_test_expectGreater("base_test_task_step2", "base_test_task_step1").
@@ -63,6 +72,8 @@ base_test_expected(Id) :- base_test_expectPolicy(Id, _).
 base_test_expected(Id) :- base_test_expectStatus(Id, _).
 base_test_expected(Id) :- base_test_expectDenied(Id, _).
 base_test_expected(Id) :- base_test_expectAllowed(Id, _).
+base_test_expected(Id) :- base_test_expectClosedNotApplicable(Id).
+base_test_expected(Id) :- base_test_expectNotClosedNotApplicable(Id).
 base_test_expected(Id) :- base_test_expectGreater(Id, _).
 base_test_expected(Id) :- base_test_expectGreater(_, Id).
 base_test_expected(Id) :- base_test_expectNotGreater(Id, _).
@@ -103,6 +114,16 @@ base_test_failure(Id, @concatenate("denied: ", Transition)) :-
     base_test_expectAllowed(Id, Transition),
     base_test_fixture(Id, Card),
     transitionDenied(Card, Transition, _).
+
+base_test_failure(Id, "not closed as not applicable") :-
+    base_test_expectClosedNotApplicable(Id),
+    base_test_fixture(Id, Card),
+    not closedNotApplicable(Card).
+
+base_test_failure(Id, "closed as not applicable") :-
+    base_test_expectNotClosedNotApplicable(Id),
+    base_test_fixture(Id, Card),
+    closedNotApplicable(Card).
 
 base_test_failure(Higher, @concatenate("not higher than ", Lower)) :-
     base_test_expectGreater(Higher, Lower),
