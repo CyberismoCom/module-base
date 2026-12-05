@@ -1,5 +1,26 @@
 The changes in each version, newest first.
 
+== 1.13.0
+
+This version needs Cyberismo 1.5.0 or later, because the module is now at schema version 8.
+
+Tasks:
+
+* Base derives the predicate `closedNotApplicable` for every card in the workflow state "Closed as not applicable". The workflows of tasks, recurring tasks, and review tasks have this state. `closedNotApplicable` is a predicate of Cyberismo. It says that a card or an external item is closed, but its work was not done. A rule that counts the work that is done can leave these cards out. The page "Tasks" describes the rule.
+
+Logic programs:
+
+* The calculations `base/calculations/documentControl` and `base/calculations/checklist` are simpler. The rules give the same results as before, and no shared predicate changes.
+* Five predicates that are not shared predicates are removed: `base_checklistCommentMissingCount`, `base_checklistResultValue`, `base_documentNewerReview`, `base_documentHasPendingReview`, and `base_documentHasCurrentReview`.
+* Five predicates that are not shared predicates have new names. `base_checklistCommentMissing` is now `base_checklistItemCommentMissing`. `base_checklistCommentRequired` is now `base_checklistResultNeedsComment`. `base_documentDoneReview` is now `base_documentReviewDate`. `base_documentUndatedReview` is now `base_documentReviewWithoutDate`, and it has the review task as a second argument. `base_documentReviewedAfter` is now `base_documentUnchangedSinceReview`, and it has only the document as an argument.
+* The report "Checklist" (`base/reports/checklist`) takes the display names of the results from the field type `base/fieldTypes/checklistResult`.
+
+Tests:
+
+* The test `tests/tasks.lp` has the new fixture "Task closed as not applicable".
+
+No migration is needed. A project or a module that uses one of the removed or renamed predicates in its own rules must change those rules, because a rule that uses a predicate that does not exist fails without an error message. The released versions of the modules ismsa, ismsb, secdeva, and eucra do not use them.
+
 == 1.12.1
 
 * The release notes of 1.12.0 are added. Version 1.12.0 came out without them.
