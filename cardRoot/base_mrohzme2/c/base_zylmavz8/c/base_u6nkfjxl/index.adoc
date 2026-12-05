@@ -5,6 +5,14 @@ Base has one-time tasks and recurring tasks.
 
 The workflow states of a one-time task are Open, In progress, Closed as done, and Closed as not applicable. A recurring task also has the state To do. Its transition "Review as OK" records a new review of a task that is closed as done.
 
+A task in the state "Closed as not applicable" is in the workflow state category `closed`, the same as a task that is done. Base therefore adds the fact `closedNotApplicable` for every card in this state, also for review tasks. `closedNotApplicable` is a predicate of Cyberismo, and connectors generate it for external items. A rule that counts the work that is done leaves these cards out:
+
+----
+myModule_workDone(Item) :-
+    field(Item, "workflowStateCategory", "closed"),
+    not closedNotApplicable(Item).
+----
+
 == What the rules check
 
 * A task that is not closed fails the policy check "Due date passed" when its due date has passed.
