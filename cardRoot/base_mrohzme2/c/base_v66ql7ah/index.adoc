@@ -1,5 +1,19 @@
 The changes in each version, newest first.
 
+== 1.14.0
+
+Assessment:
+
+* Two values of the field "Assessment" (`base/fieldTypes/assessment`) have new display names. "Not OK" is now "Needs attention", and "Not applicable" is now "Not needed".
+* The descriptions of "Open", "Not started", and "Not needed" no longer use the words "scoped", "In scope", and "Out of scope".
+* The keys of the values (`notOk` and `notApplicable`) are the same. Rules that match the keys work as before.
+
+Documentation:
+
+* The page about the status indicator names the new values.
+
+No migration is needed. The cards keep their values. Until the modules that use the assessment are released with the new names, some of their reports and explanations still say "Not OK".
+
 == 1.13.1
 
 Document control:
