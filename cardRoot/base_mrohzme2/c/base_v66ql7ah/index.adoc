@@ -1,5 +1,20 @@
 The changes in each version, newest first.
 
+== 1.13.1
+
+Document control:
+
+* "Archive" of a controlled document is denied until the information classification is set. The rules do not check archived documents, so the data must be complete before archiving.
+* "Approve" is denied until the review period is set, if the card type has the field.
+* In a draft, the denial "The review has expired" counts only the reviews of the current approval cycle, and one recent review is enough. Before, a recent review from before a reopen could hide an expired current review. The policy check "Review has expired" of an approved document is the same as before. It counts all reviews, because an approved document does not know when it was last reopened.
+* The approval date of a controlled document is locked in all states. Before, a user could type a date in a draft, and "Approve" could not replace a future date. A draft that already has a future approval date keeps it.
+
+Tests:
+
+* The test `tests/document-control.lp` has three new fixtures: "Draft without an information classification or a review period", "Reopened draft with an expired current review and a recent earlier review", and "Reopened draft with an expired and a recent current review".
+
+No migration is needed. A project can have documents that the new denials now stop, for example a draft without a review period. Fill in the missing fields before "Approve" or "Archive".
+
 == 1.13.0
 
 This version needs Cyberismo 1.5.0 or later, because the module is now at schema version 8.
