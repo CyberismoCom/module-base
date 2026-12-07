@@ -128,16 +128,14 @@ base_documentReviewExpired(Document) :-
 % A draft has an expired review when all its checked reviews that have a
 % review date are older than the review period. These are the reviews of the
 % current approval, so an earlier review with a newer date does not count.
-base_documentCheckedReviewDate(Document, LastReviewed) :-
-    base_documentCheckedReview(Document, ReviewTask),
-    base_documentReviewDate(Document, ReviewTask, LastReviewed).
-
 base_documentDraftReviewExpired(Document) :-
-    base_documentCheckedReviewDate(Document, _),
+    base_documentCheckedReview(Document, ReviewTask),
+    base_documentReviewDate(Document, ReviewTask, _),
     field(Document, "workflowState", "Draft"),
     field(Document, "base/fieldTypes/reviewPeriod", ReviewPeriod),
     @daysSince(LastReviewed) > ReviewPeriod :
-    base_documentCheckedReviewDate(Document, LastReviewed).
+    base_documentCheckedReview(Document, Other),
+    base_documentReviewDate(Document, Other, LastReviewed).
 
 % Approval
 
