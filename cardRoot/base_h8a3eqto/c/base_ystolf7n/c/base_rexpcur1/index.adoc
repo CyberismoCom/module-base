@@ -1,0 +1,1 @@
+Expected: "Approve" is denied, because the review date of the current review is older than the review period. The earlier review has a recent review date, but a review closed before the reopen does not count.

@@ -1,0 +1,12 @@
+{
+    "rank": "0|qx",
+    "workflowState": "Draft",
+    "createdAt": "2026-11-01T08:00:00.000Z",
+    "links": [],
+    "cardType": "base/cardTypes/controlledDocument",
+    "title": "Draft without an information classification or a review period",
+    "base/fieldTypes/identifier": "base_test_doc_no_classification",
+    "base/fieldTypes/owner": "owner@example.com",
+    "base/fieldTypes/approver": "approver@example.com",
+    "lastUpdated": "2026-11-01T08:00:00.000Z"
+}
