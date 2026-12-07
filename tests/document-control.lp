@@ -91,6 +91,13 @@ base_test_expectDenied("base_test_doc_draft_empty", "Archive", "Fill in the appr
 base_test_expectNotDenied("base_test_doc_draft_empty", "Archive", "Fill in the review period field before archiving").
 base_test_expectDenied("base_test_doc_approved_empty", "Archive", "Fill in the review period field before archiving").
 base_test_expectAllowed("base_test_doc_ready", "Archive").
+% Archive and Approve need the information classification. Approve also needs
+% the review period, when the card type has the field.
+base_test_expectDenied("base_test_doc_no_classification", "Archive", "Fill in the information classification field before archiving").
+base_test_expectDenied("base_test_doc_no_classification", "Approve", "Fill in the information classification field before approving").
+base_test_expectDenied("base_test_doc_no_classification", "Approve", "Fill in the review period field before approving").
+base_test_expectNotDenied("base_test_doc_ready", "Approve", "Fill in the review period field before approving").
+base_test_expectNotDenied("base_test_doc_draft_empty", "Archive", "Fill in the information classification field before archiving").
 base_test_expectAllowed("base_test_doc_current", "Archive").
 % Archived documents and their review tasks have no policy checks.
 base_test_expectStatus("base_test_doc_archived_empty", "closed").
@@ -112,6 +119,11 @@ base_test_expectDenied("base_test_doc_draft_expired", "Approve", "The review has
 base_test_expectNotDenied("base_test_doc_ready", "Approve", "The review has expired. Complete a new review before approving").
 base_test_expectStatus("base_test_doc_draft_expired", "initial").
 base_test_expectAllowed("base_test_doc_reopened_current", "Approve").
+% In a draft, only the reviews of the current approval count for the expiry.
+% A recent review closed before the reopen does not help, and one recent
+% current review is enough.
+base_test_expectDenied("base_test_doc_reopened_expired_current", "Approve", "The review has expired. Complete a new review before approving").
+base_test_expectAllowed("base_test_doc_reopened_recent_current", "Approve").
 % A current review without a review date fails a policy check, and that blocks
 % approval.
 base_test_expectDenied("base_test_doc_reopened_no_date", "Approve", "Fix the policy failures of the review tasks before approving").
@@ -147,13 +159,16 @@ base_test_expectFieldEditDenied("base_test_doc_current", "base/fieldTypes/owner"
 base_test_expectFieldEditDenied("base_test_doc_archived", "base/fieldTypes/reviewPeriod", "You cannot edit archived documents").
 base_test_expectFieldEditAllowed("base_test_doc_ready", "title").
 base_test_expectFieldEditAllowed("base_test_doc_ready", "base/fieldTypes/owner").
-% The approval date is locked for strict and relaxed documents. It stays
-% editable while "Approve" runs on a later day than the earlier approval, so
+% The approval date is locked for strict and relaxed documents. It is
+% unlocked while "Approve" runs on a later day than the earlier approval, so
 % that "Approve" can set it.
 base_test_expectFieldEditDenied("base_test_doc_current", "base/fieldTypes/approvalDate", "You cannot edit the approval date").
 base_test_expectFieldEditDenied("base_test_doc_archived", "base/fieldTypes/approvalDate", "You cannot edit the approval date").
 base_test_expectFieldEditDenied("base_test_doc_relaxed_approved_changed", "base/fieldTypes/approvalDate", "You cannot edit the approval date").
-base_test_expectFieldEditAllowed("base_test_doc_ready", "base/fieldTypes/approvalDate").
+% The approval date is also locked in a draft, so that a typed date cannot
+% stay as the date of the next approval. "Approve" sets the field after the
+% document is approved, so the lock of the draft does not stop it.
+base_test_expectFieldEditDenied("base_test_doc_ready", "base/fieldTypes/approvalDate", "You cannot edit the approval date").
 base_test_expectFieldEditAllowed("base_test_doc_approving_again", "base/fieldTypes/approvalDate").
 
 % Relaxed document control: base_test_relaxed(Identifier) turns it on for a

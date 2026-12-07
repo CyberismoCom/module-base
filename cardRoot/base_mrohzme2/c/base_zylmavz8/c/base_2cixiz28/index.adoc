@@ -13,13 +13,13 @@ A module can apply these rules to its own document card types with `base_control
 * If the document was reopened, a review task was closed after the reopen. Reviews closed before the reopen are earlier reviews, and the rules for approval ignore them.
 * Each review task of the current approval cycle that is closed as done has an owner (the reviewer).
 * None of the review tasks of the current approval cycle has a policy check failure.
-* The owner, the approver, and the information classification are set.
-* At least one review that is closed as done is newer than the review period. Otherwise the document would fail "Review has expired" as soon as it is approved.
+* The owner, the approver, and the information classification are set. If the card type has the field "Review period", the review period is set too.
+* At least one review of the current approval cycle that is closed as done is newer than the review period. Otherwise the document would fail "Review has expired" as soon as it is approved. An earlier review does not count, also when its review date is newer.
 * The document has no policy check failures.
 
 A draft that was changed after its last review shows the notification "Changed after the review". The change does not block "Approve". The approver decides whether the change needs a new review.
 
-"Approve" sets the approval date to the current date. An approved or archived document cannot be edited: its content, its title, and its fields are locked. Nobody can edit the approval date of an approved or archived document, also when document control is relaxed. "Approve" sets a new approval date when the document is approved again. To change the document, reopen it. "Reopen" sets it back to Draft, and the document then needs a new review.
+"Approve" sets the approval date to the current date. An approved or archived document cannot be edited: its content, its title, and its fields are locked. Nobody can edit the approval date, in any state, also when document control is relaxed. "Approve" sets a new approval date when the document is approved again. To change the document, reopen it. "Reopen" sets it back to Draft, and the document then needs a new review.
 
 == Review tasks
 
@@ -42,11 +42,11 @@ An approved document also fails a policy check in these cases:
 * It has no review task: "Review task missing".
 * One of its review tasks is not closed: "Review task not completed". A review task closed as not applicable is closed, but it does not count as a review.
 * A review task that the rules check has a policy check failure: "Failing policy checks in a review task".
-* All its closed reviews are older than the review period: "Review has expired". Complete a new review to fix it.
+* All its closed reviews are older than the review period: "Review has expired". Complete a new review to fix it. An approved document does not know when it was last reopened, so this check counts all its reviews, also the earlier ones.
 
 == Archive a document
 
-"Archive" is denied until the owner and the approver are set. An approved document also needs a review period, if its card type has the field. A draft can be archived without approval.
+"Archive" is denied until the owner, the approver, and the information classification are set. An approved document also needs a review period, if its card type has the field. A draft can be archived without approval.
 
 The rules do not check archived documents and their review tasks, so an archived document has no policy check failures.
 

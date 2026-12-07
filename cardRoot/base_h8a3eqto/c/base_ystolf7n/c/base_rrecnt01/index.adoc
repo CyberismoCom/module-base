@@ -1,0 +1,1 @@
+Expected: "Approve" is allowed. One current review has an old review date, but the other current review is recent, and one recent review is enough.
