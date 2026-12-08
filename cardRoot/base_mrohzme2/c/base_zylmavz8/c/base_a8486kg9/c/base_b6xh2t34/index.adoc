@@ -1,0 +1,46 @@
+A horizontal bar with one segment for each status, for example the activities of a phase by their status. The width of a segment is its share of the sum of all counts. Under the bar, each segment has a label with its count. A segment can open a card when the user clicks it or its label.
+
+{{#report}}
+  "name": "base/reports/statusSummaryWidget",
+  "title": "4 of 10 activities done",
+  "legend": "Click \"Done\" to open the bar widget page",
+  "segments": [
+    {"label": "Done", "count": 4, "colour": "green", "cardKey": "base_7xmdsjrf"},
+    {"label": "Not needed", "count": 1, "colour": "grey"},
+    {"label": "Needs attention", "count": 1, "colour": "red"},
+    {"label": "In progress", "count": 2, "colour": "yellow"},
+    {"label": "Not started", "count": 2, "colour": "lightGrey"}
+  ]
+{{/report}}
+
+== Parameters
+
+* `segments` (required): the segments, from left to right. Each segment has:
+** `label` (required): the name under the bar, for example a status.
+** `count` (required): the number of items, 0 or more.
+** `colour`: the colour of the segment: blue, green, yellow, red, orange, purple, grey, or lightGrey. The default is blue.
+** `cardKey`: the key of the card that opens when the user clicks the segment or its label. The link works in the app and in exported sites. In exported documents (AsciiDoc and PDF), the widget is an image, so the segment is not a link.
+* `title`: the title above the bar, for example "4 of 10 activities done". The widget does not make the title, so the report that uses the widget decides what "done" means.
+* `legend`: the text under the title.
+
+== Segments with the count 0
+
+A segment with the count 0 is not in the bar. Its label stays under the bar, dimmed. Thus the same statuses are always in the same place, also on a page where some statuses have no items. If you do not want the label, leave the segment out. When all counts are 0, the bar is empty.
+
+== Colours
+
+The colours green, yellow, and red are the colours of the status indicators in the navigation tree of the app. Light grey is the tree colour in the light theme. In the dark theme, light grey is dimmer, so that "not started" does not look brighter than the other segments. Use the colours in this way, so that the widget and the tree say the same thing:
+
+* green: done
+* yellow: in progress
+* red: needs attention
+* light grey: not started
+* grey: not needed
+
+Blue, orange, and purple are the same as in the other widgets. All text has the text colour of the app, in the light and the dark theme. Thus the contrast of the text does not depend on the colours of the segments.
+
+== Size
+
+The widget is 630 pixels wide, so it fits the content column of the app at a window width of 1280 pixels. Up to six labels are in one row. More labels wrap into rows of the same length. A long label breaks into two lines at a space. In the app and in exported sites, text that still does not fit ends with an ellipsis, and the tooltip shows the label and the count.
+
+Keep labels short, for example one or two words.
