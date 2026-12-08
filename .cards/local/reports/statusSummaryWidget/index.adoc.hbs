@@ -19,6 +19,11 @@
   than the tree colour, the same as an open step of the steps widget, so that
   "not started" does not look brighter than the other segments.
 
+  A narrow segment has a smaller gap, so that its end never comes before its
+  start. Screen readers read the dot of each label, with its label and count,
+  so that a segment with the count 0 is read too. The bar is hidden from
+  screen readers, so that no segment is read twice.
+
   "measured" is true in a browser (the app and exported sites) and false in
   exported documents. There, Vega has no canvas and estimates text much wider
   than it is, so the "limit" of text would cut most labels.
@@ -118,8 +123,9 @@
           },
           {"type": "formula", "as": "first", "expr": "datum.position == 1"},
           {"type": "formula", "as": "last", "expr": "datum.end == total"},
-          {"type": "formula", "as": "x", "expr": "(datum.end - datum.count) / total * width + (datum.first ? 0 : 1)"},
-          {"type": "formula", "as": "x2", "expr": "datum.end / total * width - (datum.last ? 0 : 1)"}
+          {"type": "formula", "as": "inset", "expr": "min(1, datum.count / total * width / 4)"},
+          {"type": "formula", "as": "x", "expr": "(datum.end - datum.count) / total * width + (datum.first ? 0 : datum.inset)"},
+          {"type": "formula", "as": "x2", "expr": "datum.end / total * width - (datum.last ? 0 : datum.inset)"}
         ]
       },
       {
@@ -162,6 +168,7 @@
       {
         "type": "rect",
         "from": {"data": "bar"},
+        "aria": false,
         "encode": {
           "enter": {
             "x": {"field": "x"},
@@ -173,7 +180,6 @@
             "cornerRadiusTopRight": {"signal": "datum.last ? radius : 0"},
             "cornerRadiusBottomRight": {"signal": "datum.last ? radius : 0"},
             "fill": {"field": "fillColour"},
-            "description": {"field": "ariaText"},
             "href": {"field": "link"},
             "tooltip": {"field": "ariaText"},
             "cursor": {"signal": "datum.link ? 'pointer' : 'default'"}
@@ -183,9 +189,9 @@
       {
         "type": "symbol",
         "from": {"data": "labels"},
-        "aria": false,
         "encode": {
           "enter": {
+            "description": {"field": "ariaText"},
             "x": {"signal": "datum.x + 5"},
             "y": {"signal": "datum.y + 11"},
             "shape": {"value": "circle"},
