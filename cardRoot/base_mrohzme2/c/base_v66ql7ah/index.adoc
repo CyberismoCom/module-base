@@ -1,5 +1,18 @@
 The changes in each version, newest first.
 
+== 1.15.0
+
+Widgets:
+
+* The widget "Status summary" (`base/reports/statusSummaryWidget`) shows a bar with one segment for each status, for example the activities of a phase, and the count of each status under the bar. A segment can open a card. A segment with the count 0 is not in the bar, and its label stays under the bar, dimmed. The colours green, yellow, red, light grey, and grey match the status indicators of the navigation tree. Screen readers read the label and the count of each status.
+* The widget "Progress tiles" (`base/reports/progressTilesWidget`) no longer causes the error "Expected length, NaN" in the browser console of the app.
+
+Tests:
+
+* The widget export test covers the new widget.
+
+No migration is needed. The parameters of the other widgets do not change.
+
 == 1.14.0
 
 Assessment:
