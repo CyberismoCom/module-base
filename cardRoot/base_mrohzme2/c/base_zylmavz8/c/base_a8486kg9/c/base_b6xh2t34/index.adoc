@@ -29,7 +29,7 @@ A segment with the count 0 is not in the bar. Its label stays under the bar, dim
 
 == Colours
 
-The colours green, yellow, light grey, and red are the colours of the status indicators in the navigation tree of the app. Use them in this way, so that the widget and the tree say the same thing:
+The colours green, yellow, and red are the colours of the status indicators in the navigation tree of the app. Light grey is the tree colour in the light theme. In the dark theme, light grey is dimmer, so that "not started" does not look brighter than the other segments. Use the colours in this way, so that the widget and the tree say the same thing:
 
 * green: done
 * yellow: in progress

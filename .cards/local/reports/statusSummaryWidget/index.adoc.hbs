@@ -13,8 +13,11 @@
 
   All text has the colour "currentColor", so it has the text colour of the app
   in the light and the dark theme, and the contrast of the text does not
-  depend on the colours of the segments. Green, yellow, light grey, and red
-  are the colours of the status indicators in the navigation tree of the app.
+  depend on the colours of the segments. Green, yellow, and red are the
+  colours of the status indicators in the navigation tree of the app. Light
+  grey is the tree colour in the light theme. In the dark theme, it is dimmer
+  than the tree colour, the same as an open step of the steps widget, so that
+  "not started" does not look brighter than the other segments.
 
   "measured" is true in a browser (the app and exported sites) and false in
   exported documents. There, Vega has no canvas and estimates text much wider
@@ -80,7 +83,7 @@
         "transform": [
           {
             "type": "formula", "as": "fillColour",
-            "expr": "{blue:'light-dark(#2a78d6,#3987e5)',green:'#51bc51',yellow:'#f3c896',red:'#d32f2f',orange:'light-dark(#eb6834,#d95926)',purple:'light-dark(#4a3aa7,#9085e9)',grey:'light-dark(#9fa6ad,#636b74)',lightGrey:'#cdd7e1'}[datum.colour ? datum.colour : 'blue']"
+            "expr": "{blue:'light-dark(#2a78d6,#3987e5)',green:'#51bc51',yellow:'#f3c896',red:'#d32f2f',orange:'light-dark(#eb6834,#d95926)',purple:'light-dark(#4a3aa7,#9085e9)',grey:'#9fa6ad',lightGrey:'light-dark(#cdd7e1,#454b54)'}[datum.colour ? datum.colour : 'blue']"
           },
           {"type": "formula", "as": "link", "expr": "datum.cardKey ? datum.cardKey : null"},
           {"type": "formula", "as": "ariaText", "expr": "datum.label + ': ' + datum.count"}
