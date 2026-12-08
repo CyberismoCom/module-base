@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Export test for the progress tiles widget and the steps widget
-# (base/reports/progressTilesWidget and base/reports/stepsWidget).
+# Export test for the progress tiles widget, the steps widget, and the status
+# summary widget (base/reports/progressTilesWidget, base/reports/stepsWidget,
+# and base/reports/statusSummaryWidget).
 #
 # Run from the project root:
 #
 #     tests/progress-widgets.sh
 #
-# The test exports the fixtures "Progress tiles widget" and "Steps widget"
-# (under "Test content" > "Widgets") as AsciiDoc, and checks that:
+# The test exports the fixtures "Progress tiles widget", "Steps widget", and
+# "Status summary widget" (under "Test content" > "Widgets") as AsciiDoc, and
+# checks that:
 #   - each widget on the page renders to an SVG image,
 #   - no macro is left unrendered,
 #   - Vega-Lite prints no warnings and no errors.
@@ -65,6 +67,7 @@ check() {
 cd "$ROOT" || exit 1
 check base_ybuxq82o "Progress tiles widget" 6
 check base_7f0kadjk "Steps widget" 5
+check base_ujgg6276 "Status summary widget" 5
 
 if [ "$failed" -eq 0 ]; then
   echo "PASS"

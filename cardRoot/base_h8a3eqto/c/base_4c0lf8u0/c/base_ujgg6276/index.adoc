@@ -1,0 +1,79 @@
+= Status summary widget
+
+The bar has one segment for each status, in the order given. The width of a segment is its share of the sum of all counts. Under the bar, each segment has a label with its count. A segment with a card key opens that card in the app.
+
+== Activities of a phase, with links
+
+The order and the colours are the ones that a phase page uses. "Done" and "Needs attention" open other widget test pages.
+
+{{#report}}
+  "name": "base/reports/statusSummaryWidget",
+  "title": "4 of 10 activities done",
+  "legend": "Click a segment or a label to open it",
+  "segments": [
+    {"label": "Done", "count": 2, "colour": "green", "cardKey": "base_ybuxq82o"},
+    {"label": "Not needed", "count": 2, "colour": "grey"},
+    {"label": "Needs attention", "count": 1, "colour": "red", "cardKey": "base_7f0kadjk"},
+    {"label": "In progress", "count": 2, "colour": "yellow"},
+    {"label": "Not started", "count": 3, "colour": "lightGrey"}
+  ]
+{{/report}}
+
+== Segments with the count 0
+
+A segment with the count 0 is not in the bar. Its label stays under the bar, dimmed, so that the statuses are always in the same place.
+
+{{#report}}
+  "name": "base/reports/statusSummaryWidget",
+  "title": "All activities done",
+  "segments": [
+    {"label": "Done", "count": 7, "colour": "green"},
+    {"label": "Not needed", "count": 3, "colour": "grey"},
+    {"label": "Needs attention", "count": 0, "colour": "red"},
+    {"label": "In progress", "count": 0, "colour": "yellow"},
+    {"label": "Not started", "count": 0, "colour": "lightGrey"}
+  ]
+{{/report}}
+
+== All counts are 0, without a title
+
+The bar is empty, and all labels are dimmed.
+
+{{#report}}
+  "name": "base/reports/statusSummaryWidget",
+  "legend": "No activities yet",
+  "segments": [
+    {"label": "Done", "count": 0, "colour": "green"},
+    {"label": "Not started", "count": 0, "colour": "lightGrey"}
+  ]
+{{/report}}
+
+== One segment, and the default colour
+
+A segment without a colour is blue. One segment fills the whole bar.
+
+{{#report}}
+  "name": "base/reports/statusSummaryWidget",
+  "segments": [
+    {"label": "Open", "count": 5}
+  ]
+{{/report}}
+
+== All colours, long labels, and eight segments
+
+Check that each colour is easy to see in the light and the dark theme, and that the two greys are different. Up to six labels are in one row, and more labels wrap into a second row of the same length. A long label breaks into two lines.
+
+{{#report}}
+  "name": "base/reports/statusSummaryWidget",
+  "title": "Eight segments",
+  "segments": [
+    {"label": "Blue", "count": 1, "colour": "blue"},
+    {"label": "Green", "count": 2, "colour": "green"},
+    {"label": "Yellow", "count": 3, "colour": "yellow"},
+    {"label": "Red", "count": 1, "colour": "red"},
+    {"label": "Orange", "count": 2, "colour": "orange"},
+    {"label": "Purple", "count": 1, "colour": "purple"},
+    {"label": "Grey, a long label for not needed", "count": 4, "colour": "grey"},
+    {"label": "Light grey \"quoted\"", "count": 120, "colour": "lightGrey"}
+  ]
+{{/report}}

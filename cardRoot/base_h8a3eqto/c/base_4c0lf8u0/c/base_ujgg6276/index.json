@@ -1,0 +1,11 @@
+{
+    "rank": "0|m",
+    "workflowState": "Draft",
+    "createdAt": "2026-12-08T13:10:37.760Z",
+    "links": [],
+    "cardType": "base/cardTypes/page",
+    "title": "Status summary widget",
+    "templateCardKey": "base_2",
+    "base/fieldTypes/informationClassification": "internal",
+    "lastUpdated": "2026-12-08T13:10:37.761Z"
+}
