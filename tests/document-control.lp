@@ -63,6 +63,14 @@ base_test_expectStatus("base_test_doc_archived_draft", "closed").
 % owner of the document as the reviewer, and nothing fails.
 base_test_expectStatus("base_test_doc_approved_old_failing_review", "closed").
 base_test_expectStatus("base_test_doc_earlier_failing_review", "initial").
+% One fresh review is enough. An approved document has an expired review
+% only when all its done reviews are older than the review period. The old
+% review is also not checked, so its reviewer, the owner of the document, does
+% not fail the separation of duties.
+base_test_expectStatus("base_test_doc_approved_old_and_fresh_review", "closed").
+base_test_expectStatus("base_test_doc_approved_old_and_fresh_review_review", "closed").
+base_test_expectStatus("base_test_doc_approved_old_and_fresh_review_review2", "closed").
+base_test_expectNoNotification("base_test_doc_approved_old_and_fresh_review").
 
 % Denied transitions: base_test_expectDenied(Identifier, Transition, Message),
 % base_test_expectNotDenied(Identifier, Transition, Message), and
