@@ -1,0 +1,79 @@
+A gate is a card whose assessment decides whether a check passes, for example a release card that decides whether a release can be made. A CI/CD pipeline runs the report `base/reports/gateCheck` for a gate. The report gives a JUnit or Markdown report and an exit code. So the pipeline and the app show the same verdict.
+
+== The four terms
+
+[cols="1,3,2"]
+|===
+| Term | What it is | Example
+
+| Gate type
+| The kind of check that a module defines. It has the form of the values of the field "Identifier": the module prefix, the kind, and a kebab-case name.
+| `secdeva_gate_release`
+
+| Gate
+| The card whose assessment is the verdict.
+| A release card
+
+| Instance name
+| The name that CI uses for one gate of a type.
+| `1.4.0`
+
+| Scope
+| The cards that the gate depends on.
+| Controls, requirements, and issues
+|===
+
+== Declare a gate in a module
+
+A module that defines a gate type does three things:
+
+. It adds `base_gate(Gate, Type, Instance)` facts for its gate cards. For example, the instance name of a release can come from a version field:
++
+----
+base_gate(Release, "mymodule_gate_release", Version) :-
+    mymodule_release(Release),
+    field(Release, "mymodule/fieldTypes/version", Version).
+----
+. It adds `base_gateScope(Gate, Card)` rules for the cards that the gate depends on.
+. It calculates the field "Assessment" of the gate card from the cards in scope, and explains the value in the field "Assessment explanation". Base calculates no verdict.
+
+To accept a gate that fails, a user overrides the assessment of the gate card and explains the override in the assessment explanation. The report shows the override and the calculated value, so the waiver is visible in CI.
+
+== Do not read assessments in the scope
+
+A rule for `base_gateScope` must not read assessments, policy checks, or notifications. The module calculates the gate assessment from the scope. If the scope also depends on an assessment, the program has a loop through negation, and it can have no answer. Choose the scope from the structure of the project, such as card types, parents, links, and workflow states.
+
+== The report
+
+The report `base/reports/gateCheck` takes three parameters:
+
+* `gate`: the gate type.
+* `instance`: the instance name.
+* `format`: `junit` or `markdown`.
+
+The report finds the gate with `base_gate(Gate, gate, instance)`, and shows these items:
+
+* A test case for the assessment of the gate card and of each card in scope that has an assessment. OK passes, Not needed is skipped, and any other value fails. The message has the assessment explanation.
+* A test case for each policy check of these cards.
+* The notifications of these cards, as the items to track to closure. In JUnit output, they are in `system-out`.
+
+CI tools follow the history of a test by its class name (the card key) and its name (the card title or the title of the policy check). Keep the titles of policy checks the same between versions.
+
+The report exits with one of these codes:
+
+* 0: the assessment of the gate is OK.
+* 10: the assessment of the gate is not OK, or the gate has no assessment.
+* 11: there is no gate of the type with the instance name.
+* 12: there are several gates of the type with the instance name.
+* 1: a tool error, for example a parameter that does not match its pattern.
+
+== A CI example
+
+Run the report on the command line. One run gives one output, so run it twice for JUnit and Markdown:
+
+----
+cyberismo report base/reports/gateCheck --param gate=mymodule_gate_release --param instance=1.4.0 --param format=junit gate-check.xml
+cyberismo report base/reports/gateCheck --param gate=mymodule_gate_release --param instance=1.4.0 --param format=markdown gate-check.md
+----
+
+The pipeline shows `gate-check.xml` as test results, and can post `gate-check.md` as a comment on the pull request. The exit code of the JUnit run decides whether the pipeline passes.

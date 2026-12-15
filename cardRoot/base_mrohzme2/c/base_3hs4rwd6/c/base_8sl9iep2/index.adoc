@@ -1,4 +1,6 @@
-Base has no extension points of its own: it has no predicate that registers an extension, as some other modules do. Other modules build on base in these ways:
+Base has one extension point: the gates of the gate check report. A module declares its gates with `base_gate` and `base_gateScope`. See xref:base_w4zmq4yf.adoc[Gates and CI checks].
+
+Other modules also build on base in these ways:
 
 * They use the shared predicates in their own rules. For example, a module can add rules for its own reviews over `base_checklistReview` and `base_checklistComplete`, or over `base_documentReviewed`.
 * They turn off the default status indicator with `base_disableDefaultStatusIndicator`, and set their own.

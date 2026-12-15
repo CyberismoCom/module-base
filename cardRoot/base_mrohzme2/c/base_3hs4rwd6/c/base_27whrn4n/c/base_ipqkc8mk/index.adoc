@@ -1,0 +1,10 @@
+== Parameters
+
+* `Gate`: the key of a gate card (xref:base_g97swczz.adoc[base_gate]).
+* `Card`: the key of a card in the scope of the gate.
+
+== Description
+
+The card `Card` is in the scope of `Gate`. The report `base/reports/gateCheck` shows the assessment, the policy checks, and the notifications of each card in scope. Rules only add cards, and base gives no default scope.
+
+A rule for `base_gateScope` must not read assessments, policy checks, or notifications. See xref:base_w4zmq4yf.adoc[Gates and CI checks].

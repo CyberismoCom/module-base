@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# Tests for the gate check report (base/reports/gateCheck) and the gate
+# predicates (base/calculations/gate).
+#
+# Run from the project root:
+#
+#     tests/gate-check.sh
+#
+# Set CYBERISMO to the command to use, if it is not "cyberismo". The report
+# needs a Cyberismo version that supports exit codes in reports.
+#
+# Base has no gates, so the test copies the project to a temporary folder
+# and adds a calculation with fixture facts: gates of the gate type
+# base_gate_test, with assessments, policy checks, notifications, and an
+# override. The test runs the report for each instance name, and checks the
+# exit code and the output. It checks that the JUnit output is valid XML,
+# with xmllint when it is installed.
+#
+# The test passes when it prints "PASS" and exits with 0.
+
+set -uo pipefail
+
+CYBERISMO="${CYBERISMO:-cyberismo}"
+ROOT="$(pwd)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+failed=0
+
+fail() {
+  echo "FAIL: $1"
+  failed=1
+}
+
+PROJECT="$WORK/project"
+mkdir -p "$PROJECT"
+cp -R "$ROOT/.cards" "$ROOT/cardRoot" "$PROJECT/"
+FIXTURE="$PROJECT/.cards/local/calculations"
+cat >"$FIXTURE/gateCheckFixture.json" <<'JSON'
+{
+    "name": "base/calculations/gateCheckFixture",
+    "displayName": "Gate check fixture",
+    "description": "Fixture facts of tests/gate-check.sh"
+}
+JSON
+mkdir -p "$FIXTURE/gateCheckFixture"
+cat >"$FIXTURE/gateCheckFixture/calculation.lp" <<'LP'
+% A gate that passes. Its scope has a card that is OK, a card that is not
+% needed, and a card with a passing policy check and a notification. A
+% title has XML special characters.
+base_gate("gate-pass", "base_gate_test", "1.0.0").
+field("gate-pass", "title", "Release 1.0.0").
+field("gate-pass", "base/fieldTypes/assessment", "ok").
+field("gate-pass", "base/fieldTypes/assessmentExplanation", "Ready").
+base_gateScope("gate-pass", "card-ok").
+field("card-ok", "title", "Review <A> & \"B\"").
+field("card-ok", "base/fieldTypes/assessment", "ok").
+base_gateScope("gate-pass", "card-na").
+field("card-na", "title", "Not needed").
+field("card-na", "base/fieldTypes/assessment", "notApplicable").
+base_gateScope("gate-pass", "card-check").
+field("card-check", "title", "Checked").
+policyCheckSuccess("card-check", "Test", "Has an owner").
+notification("card-check", "Test", "Deferred issue", "Fix it in 1.1 & later").
+
+% A gate that fails, with a scope card that is open and a failing policy
+% check.
+base_gate("gate-fail", "base_gate_test", "2.0.0").
+field("gate-fail", "title", "Release 2.0.0").
+field("gate-fail", "base/fieldTypes/assessment", "notOk").
+field("gate-fail", "base/fieldTypes/assessmentExplanation", "The review is open").
+base_gateScope("gate-fail", "card-open").
+field("card-open", "title", "Open review").
+field("card-open", "base/fieldTypes/assessment", "open").
+base_gateScope("gate-fail", "card-broken").
+field("card-broken", "title", "Broken").
+policyCheckFailure("card-broken", "Test", "Has an owner", "The owner is missing").
+
+% A gate with an explained override: the waiver.
+base_gate("gate-override", "base_gate_test", "3.0.0").
+field("gate-override", "title", "Release 3.0.0").
+fieldOverride("gate-override", "base/fieldTypes/assessment", "ok").
+fieldCalculated("gate-override", "base/fieldTypes/assessment", "notOk").
+field("gate-override", "base/fieldTypes/assessmentExplanation", "Accepted by the product owner").
+
+% Two gates with the same instance name.
+base_gate("gate-a", "base_gate_test", "4.0.0").
+base_gate("gate-b", "base_gate_test", "4.0.0").
+
+% A gate without an assessment fails.
+base_gate("gate-none", "base_gate_test", "5.0.0").
+field("gate-none", "title", "Release 5.0.0").
+
+% A gate with two instance names.
+base_gate("gate-pass", "base_gate_test", "1.0").
+LP
+
+# run <instance> <format> [gate]: runs the report into $OUT and sets $code.
+run() {
+  OUT="$WORK/out-$1-$2.txt"
+  (cd "$PROJECT" && "$CYBERISMO" report base/reports/gateCheck \
+    --param "gate=${3:-base_gate_test}" --param "instance=$1" \
+    --param "format=$2" "$OUT" >"$WORK/log.txt" 2>&1)
+  code=$?
+}
+
+expect_code() {
+  [ "$code" -eq "$2" ] || fail "$1: exit code $code, expected $2 ($(tr '\n' ' ' <"$WORK/log.txt"))"
+}
+
+expect_text() {
+  grep -qF -- "$2" "$OUT" || fail "$1: the output has no \"$2\""
+}
+
+valid_xml() {
+  head -1 "$OUT" | grep -qF '<?xml' || fail "$1: the output does not start with the XML declaration"
+  if command -v xmllint >/dev/null 2>&1; then
+    xmllint --noout "$OUT" 2>"$WORK/xml.txt" || fail "$1: invalid XML: $(cat "$WORK/xml.txt")"
+  fi
+}
+
+run 1.0.0 junit
+expect_code "passing gate" 0
+valid_xml "passing gate"
+expect_text "passing gate" 'tests="4" failures="0" errors="0" skipped="1"'
+expect_text "passing gate" '<testcase classname="gate-pass" name="Release 1.0.0">'
+expect_text "passing gate" 'name="Review &lt;A&gt; &amp; &quot;B&quot;"'
+expect_text "passing gate" '<testcase classname="card-check" name="Test: Has an owner">'
+expect_text "passing gate" 'Deferred issue. Fix it in 1.1 &amp; later'
+
+run 1.0 junit
+expect_code "second instance name" 0
+
+run 1.0.0 markdown
+expect_code "passing gate, Markdown" 0
+expect_text "passing gate, Markdown" '**Passed.** Gate: Release 1.0.0 (gate-pass). Assessment: OK.'
+expect_text "passing gate, Markdown" '- Checked (card-check): Test: Deferred issue. Fix it in 1.1 & later'
+expect_text "passing gate, Markdown" '- Not needed (card-na)'
+
+run 2.0.0 junit
+expect_code "failing gate" 10
+valid_xml "failing gate"
+expect_text "failing gate" 'tests="3" failures="3"'
+expect_text "failing gate" '<failure message="Assessment: Needs attention. The review is open">'
+expect_text "failing gate" '<failure message="The owner is missing">'
+
+run 2.0.0 markdown
+expect_code "failing gate, Markdown" 10
+expect_text "failing gate, Markdown" '**Failed.** Gate: Release 2.0.0 (gate-fail). Assessment: Needs attention.'
+expect_text "failing gate, Markdown" '- Open review (card-open): Assessment: Open.'
+
+run 3.0.0 junit
+expect_code "overridden gate" 0
+valid_xml "overridden gate"
+expect_text "overridden gate" 'The assessment of the gate is overridden. The calculated assessment is Needs attention.'
+
+run 3.0.0 markdown
+expect_text "overridden gate, Markdown" 'Explanation: Accepted by the product owner'
+
+run 4.0.0 junit
+expect_code "two gates" 12
+valid_xml "two gates"
+expect_text "two gates" 'There are 2 gates of the type base_gate_test with the instance name 4.0.0.'
+
+run 9.9.9 junit
+expect_code "no gate" 11
+valid_xml "no gate"
+expect_text "no gate" 'There is no gate of the type base_gate_test'
+
+run 5.0.0 junit
+expect_code "gate without an assessment" 10
+
+run 1.0.0 junit 'base/gate'
+expect_code "a gate type with a slash" 1
+
+run 'x"). evil(1' junit
+expect_code "an instance name that is not allowed" 1
+
+if [ "$failed" -eq 0 ]; then
+  echo "PASS"
+else
+  exit 1
+fi
