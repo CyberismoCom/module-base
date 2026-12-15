@@ -44,6 +44,14 @@ cat >"$FIXTURE/gateCheckFixture.json" <<'JSON'
 JSON
 mkdir -p "$FIXTURE/gateCheckFixture"
 cat >"$FIXTURE/gateCheckFixture/calculation.lp" <<'LP'
+% The display name of the gate type, for the test suite.
+base_gateType("base_gate_test", "Test <check>").
+
+% A gate type without a display name.
+base_gate("gate-unnamed", "base_gate_unnamed", "1.0.0").
+field("gate-unnamed", "title", "Release 10.0.0").
+field("gate-unnamed", "base/fieldTypes/assessment", "ok").
+
 % A gate that passes. Its scope has a card that is OK, a card that is not
 % needed, and a card with a passing policy check and a notification. A
 % title has XML special characters.
@@ -192,12 +200,16 @@ expect_text "passing gate" 'Deferred issue. Fix it in 1.1 &amp; later'
 expect_text "passing gate" '<system-out>Assessment: OK. Ready</system-out>'
 expect_text "passing gate" '<system-out>Assessment: OK.</system-out>'
 
+expect_text "passing gate" '<testsuites name="Test &lt;check&gt;: Release 1.0.0">'
+expect_text "passing gate" '<testsuite name="Test &lt;check&gt;: Release 1.0.0" tests='
+
 run 1.0 junit
 expect_code "second instance name" 0
 
 run 1.0.0 markdown
 expect_code "passing gate, Markdown" 0
 expect_text "passing gate, Markdown" '**Passed.** Gate: Release 1.0.0 (gate-pass). Assessment: OK.'
+expect_text "passing gate, Markdown" '## Test <check>: Release 1.0.0'
 expect_text "passing gate, Markdown" '- Checked (card-check): Test: Deferred issue. Fix it in 1.1 & later'
 expect_text "passing gate, Markdown" '- Not needed (card-na): Assessment: Not needed. Out of scope'
 expect_text "passing gate, Markdown" '### Passed'
@@ -242,11 +254,20 @@ run 4.0.0 junit
 expect_code "two gates" 12
 valid_xml "two gates"
 expect_text "two gates" 'There are 2 gates of the type base_gate_test with the instance name 4.0.0.'
+expect_text "two gates" '<testsuite name="Test &lt;check&gt;: 4.0.0" tests="1"'
 
 run 9.9.9 junit
 expect_code "no gate" 11
 valid_xml "no gate"
 expect_text "no gate" 'There is no gate of the type base_gate_test'
+expect_text "no gate" '<testsuites name="Test &lt;check&gt;: 9.9.9">'
+
+run 9.9.9 markdown
+expect_text "no gate, Markdown" '## Test <check>: 9.9.9'
+
+run 1.0.0 junit base_gate_unnamed
+expect_code "gate type without a display name" 0
+expect_text "gate type without a display name" '<testsuite name="base_gate_unnamed: Release 10.0.0" tests='
 
 run 5.0.0 junit
 expect_code "gate without an assessment" 10

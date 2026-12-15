@@ -6,4 +6,4 @@
 
 == Description
 
-The card `Gate` is a gate of the gate type `Type`, and CI names it `Instance`. A gate with two instance names has two facts. Base declares the predicate with `#defined`, and the modules add the facts. See xref:base_w4zmq4yf.adoc[Gates and CI checks].
+The card `Gate` is a gate of the gate type `Type`, and CI names it `Instance`. A gate with two instance names has two facts. The display name of the gate type is in xref:base_caklj0bf.adoc[base_gateType]. Base declares the predicate with `#defined`, and the modules add the facts. See xref:base_w4zmq4yf.adoc[Gates and CI checks].

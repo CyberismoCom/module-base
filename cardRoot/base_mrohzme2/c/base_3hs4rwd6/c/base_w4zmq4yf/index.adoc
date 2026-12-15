@@ -1,6 +1,6 @@
 A gate is a card whose assessment decides whether a check passes, for example a release card that decides whether a release can be made. A CI/CD pipeline runs the report `base/reports/gateCheck` for a gate. The report gives a JUnit or Markdown report and an exit code. So the pipeline and the app show the same verdict.
 
-== The four terms
+== The terms
 
 [cols="1,3,2"]
 |===
@@ -9,6 +9,10 @@ A gate is a card whose assessment decides whether a check passes, for example a 
 | Gate type
 | The kind of check that a module defines. It has the form of the values of the field "Identifier": the module prefix, the kind, and a kebab-case name.
 | `secdeva_gate_release`
+
+| Display name
+| The name of a gate type that people read in the report.
+| Release check
 
 | Gate
 | The card whose assessment is the verdict.
@@ -25,7 +29,7 @@ A gate is a card whose assessment decides whether a check passes, for example a 
 
 == Declare a gate in a module
 
-A module that defines a gate type does three things:
+A module that defines a gate type does four things:
 
 . It adds `base_gate(Gate, Type, Instance)` facts for its gate cards. For example, the instance name of a release can come from a version field:
 +
@@ -36,6 +40,11 @@ base_gate(Release, "mymodule_gate_release", Version) :-
 ----
 . It adds `base_gateScope(Gate, Card)` rules for the cards that the gate depends on.
 . It calculates the field "Assessment" of the gate card from the cards in scope, and explains the value in the field "Assessment explanation". Base calculates no verdict.
+. It gives the gate type a display name with a `base_gateType(Type, Name)` fact:
++
+----
+base_gateType("mymodule_gate_release", "Release check").
+----
 
 To accept a gate that fails, a user overrides the assessment of the gate card and explains the override in the assessment explanation. The report shows the override and the calculated value, so the waiver is visible in CI. An override is a waiver only with an explanation: the user must override the assessment explanation too. If the explanation is not overridden, the check fails with the test case "Override explained". An explanation of only whitespace is no explanation.
 
@@ -51,7 +60,9 @@ The report `base/reports/gateCheck` takes three parameters:
 * `instance`: the instance name, any text without control characters, for example `1.4.0` or `release/1.4.0`. The query escapes it, so quotes cannot add logic.
 * `format`: `junit` or `markdown`.
 
-The report finds the gate with `base_gate(Gate, gate, instance)`, and shows these items:
+The report finds the gate with `base_gate(Gate, gate, instance)`. It names the test suite with the display name of the gate type and the title of the gate, for example "Release check: Mobile app 1.4.0". If there is no gate, or there are several, the instance name takes the place of the title. Without a display name, the gate type takes its place. The JUnit test suite and the Markdown heading have this name.
+
+The report shows these items:
 
 * A test case for the assessment of the gate card and of each card in scope that has an assessment. For a card in scope, OK passes, Not needed is skipped, and any other value fails. For the gate card, only OK passes, because the check exits with 10 for any other value. The message has the assessment explanation. A gate without an assessment is a failed case with the message "The gate has no assessment."
 * A test case for each policy check of these cards. If a card has several failures with the same category and title, the test case shows all their messages. A passing and a failing check with the same title are two test cases.

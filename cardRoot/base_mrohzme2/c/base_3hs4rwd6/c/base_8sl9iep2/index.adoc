@@ -1,4 +1,4 @@
-Base has one extension point: the gates of the gate check report. A module declares its gates with `base_gate` and `base_gateScope`. See xref:base_w4zmq4yf.adoc[Gates and CI checks].
+Base has one extension point: the gates of the gate check report. A module declares its gates with `base_gate`, `base_gateType`, and `base_gateScope`. See xref:base_w4zmq4yf.adoc[Gates and CI checks].
 
 Other modules also build on base in these ways:
 
