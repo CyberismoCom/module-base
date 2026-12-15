@@ -1,0 +1,13 @@
+{
+    "rank": "0|x",
+    "workflowState": "Ready",
+    "createdAt": "2026-12-15T16:17:02.753Z",
+    "links": [],
+    "cardType": "base/cardTypes/predicate",
+    "title": "base_gateTarget(Gate, Card)",
+    "templateCardKey": "base_weu9g7lz",
+    "lastUpdated": "2026-12-15T16:17:02.754Z",
+    "base/fieldTypes/category": "Gates",
+    "base/fieldTypes/briefDescription": "A card is in the target of a gate",
+    "lastTransitioned": "2026-12-15T16:17:02.754Z"
+}

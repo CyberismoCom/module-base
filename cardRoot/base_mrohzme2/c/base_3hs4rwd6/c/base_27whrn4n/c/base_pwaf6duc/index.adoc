@@ -1,0 +1,12 @@
+== Parameters
+
+* `Gate`: the key of a gate card (xref:base_g97swczz.adoc[base_gate]).
+* `Card`: the key of a card in the target of the gate.
+
+== Description
+
+The card `Card` is in the target of `Gate`: the gate works toward it, but it does not block the gate. For example, a release blocks on the internal controls of the required adoption step, and works toward the controls of the target adoption step.
+
+The report `base/reports/gateCheck` lists the cards in the target that are not OK or Not needed, with their assessments. They are not test cases, so they do not change the exit code. In Markdown, they are in the section "Toward the target". In JUnit output, they are in the `system-out` of the test suite. A card that is also in the scope of the gate (xref:base_ipqkc8mk.adoc[base_gateScope]) is shown only in the scope.
+
+A rule for `base_gateTarget` must not read assessments, policy checks, or notifications. See xref:base_w4zmq4yf.adoc[Gates and CI checks].

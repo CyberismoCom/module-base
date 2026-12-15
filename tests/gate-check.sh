@@ -79,6 +79,25 @@ base_gateScope("gate-pass", "gate-pass").
 base_gateScope("gate-pass", "card-untitled").
 field("card-untitled", "base/fieldTypes/assessment", "ok").
 
+% The target of the passing gate: cards that are not in order do not block
+% it. A card that is OK, and the gate itself, are not shown. A card that is
+% in the scope of the failing gate is not shown in its target.
+base_gateTarget("gate-pass", "target-open").
+field("target-open", "title", "Target <open>").
+field("target-open", "base/fieldTypes/assessment", "notOk").
+field("target-open", "base/fieldTypes/assessmentExplanation", "Evidence missing").
+base_gateTarget("gate-pass", "target-none").
+field("target-none", "title", "Target without assessment").
+base_gateTarget("gate-pass", "target-ok").
+field("target-ok", "title", "Target done").
+field("target-ok", "base/fieldTypes/assessment", "ok").
+base_gateTarget("gate-fail", "card-open").
+base_gateTarget("gate-fail", "gate-fail").
+base_gateTarget("gate-pass", "target-na").
+field("target-na", "title", "Target not needed").
+field("target-na", "base/fieldTypes/assessment", "notApplicable").
+base_gateTarget("gate-pass", "gate-pass").
+
 % A gate that fails, with a scope card that is open and a failing policy
 % check.
 base_gate("gate-fail", "base_gate_test", "2.0.0").
@@ -142,6 +161,8 @@ base_gate("gate-pass", "base_gate_test", "1.0").
 base_gate("gate-slash", "base_gate_test", "release/6.0.0").
 field("gate-slash", "title", "Release 6.0.0").
 field("gate-slash", "base/fieldTypes/assessment", "ok").
+% A gate with a target and no notifications.
+base_gateTarget("gate-slash", "target-open").
 LP
 
 # run <instance> <format> [gate]: runs the report into $OUT and sets $code.
@@ -201,6 +222,13 @@ expect_text "passing gate" '<system-out>Assessment: OK. Ready</system-out>'
 expect_text "passing gate" '<system-out>Assessment: OK.</system-out>'
 
 expect_text "passing gate" '<testsuites name="Test &lt;check&gt;: Release 1.0.0">'
+expect_text "passing gate" 'Toward the target, not blocking yet:'
+expect_text "passing gate" '- Target &lt;open&gt; (target-open): Assessment: Needs attention. Evidence missing'
+expect_text "passing gate" '- Target without assessment (target-none): No assessment.'
+expect_count "passing gate" 'target-ok' 0
+expect_count "passing gate" 'target-na' 0
+expect_count "passing gate" '<system-out>Toward the target' 1
+expect_before "passing gate" 'Toward the target' 'Items to track:'
 expect_text "passing gate" '<testsuite name="Test &lt;check&gt;: Release 1.0.0" tests='
 
 run 1.0 junit
@@ -210,6 +238,9 @@ run 1.0.0 markdown
 expect_code "passing gate, Markdown" 0
 expect_text "passing gate, Markdown" '**Passed.** Gate: Release 1.0.0 (gate-pass). Assessment: OK.'
 expect_text "passing gate, Markdown" '## Test <check>: Release 1.0.0'
+expect_text "passing gate, Markdown" '### Toward the target'
+expect_text "passing gate, Markdown" '- Target <open> (target-open): Assessment: Needs attention. Evidence missing'
+expect_count "passing gate, Markdown" '(gate-pass): Assessment' 1
 expect_text "passing gate, Markdown" '- Checked (card-check): Test: Deferred issue. Fix it in 1.1 & later'
 expect_text "passing gate, Markdown" '- Not needed (card-na): Assessment: Not needed. Out of scope'
 expect_text "passing gate, Markdown" '### Passed'
@@ -227,6 +258,8 @@ expect_text "failing gate" '<failure message="The deputy is missing The owner is
 
 run 2.0.0 markdown
 expect_code "failing gate, Markdown" 10
+expect_count "failing gate, Markdown" 'Toward the target' 0
+expect_count "failing gate, Markdown" '(card-open)' 1
 expect_text "failing gate, Markdown" '**Failed.** Gate: Release 2.0.0 (gate-fail). Assessment: Needs attention.'
 expect_text "failing gate, Markdown" '- Open review (card-open): Assessment: Open.'
 
@@ -286,6 +319,9 @@ expect_text "passing and failing check with one title" 'Tests: 3. Failed: 1. Pas
 
 run release/6.0.0 junit
 expect_code "an instance name with a slash" 0
+valid_xml "a target without notifications"
+expect_text "a target without notifications" '<system-out>Toward the target, not blocking yet:'
+expect_count "a target without notifications" 'Items to track' 0
 
 run 1.0.0 junit 'base/gate'
 expect_code "a gate type with a slash" 1

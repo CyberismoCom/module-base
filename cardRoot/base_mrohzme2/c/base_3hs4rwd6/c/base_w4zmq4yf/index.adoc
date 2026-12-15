@@ -25,11 +25,15 @@ A gate is a card whose assessment decides whether a check passes, for example a 
 | Scope
 | The cards that the gate depends on.
 | Controls, requirements, and issues
+
+| Target
+| The cards that the gate works toward, but that do not block it.
+| Controls of a later adoption step
 |===
 
 == Declare a gate in a module
 
-A module that defines a gate type does four things:
+A module that defines a gate type does these things:
 
 . It adds `base_gate(Gate, Type, Instance)` facts for its gate cards. For example, the instance name of a release can come from a version field:
 +
@@ -40,6 +44,7 @@ base_gate(Release, "mymodule_gate_release", Version) :-
 ----
 . It adds `base_gateScope(Gate, Card)` rules for the cards that the gate depends on.
 . It calculates the field "Assessment" of the gate card from the cards in scope, and explains the value in the field "Assessment explanation". Base calculates no verdict.
+. Optionally, it adds `base_gateTarget(Gate, Card)` rules for the cards that the gate works toward but that do not block it.
 . It gives the gate type a display name with a `base_gateType(Type, Name)` fact:
 +
 ----
@@ -50,7 +55,7 @@ To accept a gate that fails, a user overrides the assessment of the gate card an
 
 == Do not read assessments in the scope
 
-A rule for `base_gateScope` must not read assessments, policy checks, or notifications. The module calculates the gate assessment from the scope. If the scope also depends on an assessment, the program has a loop through negation, and it can have no answer. Choose the scope from the structure of the project, such as card types, parents, links, and workflow states.
+A rule for `base_gateScope` or `base_gateTarget` must not read assessments, policy checks, or notifications. The module calculates the gate assessment from the scope. If the scope also depends on an assessment, the program has a loop through negation, and it can have no answer. Choose the scope from the structure of the project, such as card types, parents, links, and workflow states.
 
 == The report
 
@@ -67,6 +72,7 @@ The report shows these items:
 * A test case for the assessment of the gate card and of each card in scope that has an assessment. For a card in scope, OK passes, Not needed is skipped, and any other value fails. For the gate card, only OK passes, because the check exits with 10 for any other value. The message has the assessment explanation. A gate without an assessment is a failed case with the message "The gate has no assessment."
 * A test case for each policy check of these cards. If a card has several failures with the same category and title, the test case shows all their messages. A passing and a failing check with the same title are two test cases.
 * The messages of the test cases that pass: in `system-out` in JUnit output, and in a "Passed" list in Markdown.
+* The cards in the target of the gate that are not OK or Not needed, under "Toward the target". They are not test cases, so they do not change the exit code. In JUnit output, they are in `system-out`.
 * The notifications of these cards, as the items to track to closure. In JUnit output, they are in `system-out`.
 
 CI tools follow the history of a test by its class name (the card key) and its name (the card title or the title of the policy check). Keep the titles of policy checks the same between versions.
