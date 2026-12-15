@@ -126,6 +126,14 @@ fieldOverride("gate-override", "base/fieldTypes/assessment", "ok").
 fieldCalculated("gate-override", "base/fieldTypes/assessment", "notOk").
 fieldOverride("gate-override", "base/fieldTypes/assessmentExplanation", "Accepted by the product owner").
 field("gate-override", "base/fieldTypes/assessmentExplanation", "Accepted by the product owner").
+% The waiver covers the failures of the gate and of the required scope: they
+% are skipped, and a passing case stays passed.
+policyCheckFailure("gate-override", "Test", "Has a version", "The version is missing").
+base_gateRequiredScope("gate-override", "card-waived").
+field("card-waived", "title", "Waived control").
+field("card-waived", "base/fieldTypes/assessment", "notOk").
+field("card-waived", "base/fieldTypes/assessmentExplanation", "Evidence missing").
+base_gateRequiredScope("gate-override", "card-ok").
 
 % A gate with an override that has no explanation fails.
 base_gateInstance("gate-unexplained", "base_gate_test", "7.0.0").
@@ -149,7 +157,8 @@ field("gate-na", "title", "Release 8.0.0").
 field("gate-na", "base/fieldTypes/assessment", "notApplicable").
 
 % A passing and a failing policy check with the same card, category, and
-% title are two test cases.
+% title are one failed test case, so that CI tools do not merge two cases
+% with the same class name and name.
 base_gateInstance("gate-mixed", "base_gate_test", "9.0.0").
 field("gate-mixed", "title", "Release 9.0.0").
 field("gate-mixed", "base/fieldTypes/assessment", "ok").
@@ -275,8 +284,17 @@ expect_code "overridden gate" 0
 valid_xml "overridden gate"
 expect_text "overridden gate" 'The assessment of the gate is overridden. The calculated assessment is Needs attention.'
 expect_text "overridden gate" '<system-out>The assessment of the gate is overridden. The calculated assessment is Needs attention. Assessment: OK. Accepted by the product owner</system-out>'
+expect_text "overridden gate" 'tests="4" failures="0" errors="0" skipped="2"'
+expect_count "overridden gate" '<failure' 0
+expect_text "overridden gate" '<skipped message="Waived: The version is missing"/>'
+expect_text "overridden gate" '<skipped message="Waived: Assessment: Needs attention. Evidence missing"/>'
+expect_before "overridden gate" '<testcase classname="card-ok"' '<testcase classname="card-waived"'
 
 run 3.0.0 markdown
+expect_code "overridden gate, Markdown" 0
+expect_text "overridden gate, Markdown" 'Tests: 4. Failed: 0. Passed: 2. Skipped: 2.'
+expect_count "overridden gate, Markdown" '### Failed' 0
+expect_text "overridden gate, Markdown" '- Waived control (card-waived): Waived: Assessment: Needs attention. Evidence missing'
 expect_text "overridden gate, Markdown" 'Explanation: Accepted by the product owner'
 
 run 7.0.0 junit
@@ -322,7 +340,13 @@ expect_text "gate that is not needed" '<failure message="Assessment: Not needed.
 
 run 9.0.0 markdown
 expect_code "passing and failing check with one title" 0
-expect_text "passing and failing check with one title" 'Tests: 3. Failed: 1. Passed: 2. Skipped: 0.'
+expect_text "passing and failing check with one title" 'Tests: 2. Failed: 1. Passed: 1. Skipped: 0.'
+expect_count "passing and failing check with one title" '(card-mixed)' 1
+
+run 9.0.0 junit
+valid_xml "passing and failing check with one title, JUnit"
+expect_count "passing and failing check with one title, JUnit" '<testcase classname="card-mixed" name="Test: Has an owner">' 1
+expect_text "passing and failing check with one title, JUnit" '<failure message="The deputy is missing">'
 
 run release/6.0.0 junit
 expect_code "an instance name with a slash" 0

@@ -53,6 +53,8 @@ base_gateType("mymodule_gate_release", "Release check").
 
 To accept a gate that fails, a user overrides the assessment of the gate card and explains the override in the assessment explanation. The report shows the override and the calculated value, so the waiver is visible in CI. An override is a waiver only with an explanation: the user must override the assessment explanation too. If the explanation is not overridden, the check fails with the test case "Override explained". An explanation of only whitespace is no explanation.
 
+With a waiver, the check exits with 0, and the failed test cases are skipped. Each of their messages starts with "Waived: ". So a pipeline that also fails on the failures in a JUnit report accepts the waiver, and the report still shows what was waived.
+
 == Do not read assessments in the scope
 
 A rule for `base_gateRequiredScope` or `base_gateAdvisoryScope` must not read assessments, policy checks, or notifications. The module calculates the gate assessment from the scope. If the scope also depends on an assessment, the program has a loop through negation, and it can have no answer. Choose the scope from the structure of the project, such as card types, parents, links, and workflow states.
@@ -70,7 +72,7 @@ The report finds the gate with `base_gateInstance(Gate, gate, instance)`. It nam
 The report shows these items:
 
 * A test case for the assessment of the gate card and of each card in the required scope that has an assessment. For a card in the required scope, OK passes, Not needed is skipped, and any other value fails. For the gate card, only OK passes, because the check exits with 10 for any other value. The message has the assessment explanation. A gate without an assessment is a failed case with the message "The gate has no assessment."
-* A test case for each policy check of these cards. If a card has several failures with the same category and title, the test case shows all their messages. A passing and a failing check with the same title are two test cases.
+* A test case for each policy check of these cards. A card has one test case for each category and title. The test case fails when the card has a failure with them, even if it also has a success. It shows the messages of all these failures.
 * The messages of the test cases that pass: in `system-out` in JUnit output, and in a "Passed" list in Markdown.
 * The cards in the advisory scope of the gate that are not OK or Not needed, under "Advisory". They are not test cases, so they do not change the exit code. In JUnit output, they are in `system-out`.
 * The notifications of these cards, as the items to track to closure. In JUnit output, they are in `system-out`.
