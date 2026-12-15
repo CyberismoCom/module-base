@@ -82,7 +82,16 @@ base_gate("gate-override", "base_gate_test", "3.0.0").
 field("gate-override", "title", "Release 3.0.0").
 fieldOverride("gate-override", "base/fieldTypes/assessment", "ok").
 fieldCalculated("gate-override", "base/fieldTypes/assessment", "notOk").
+fieldOverride("gate-override", "base/fieldTypes/assessmentExplanation", "Accepted by the product owner").
 field("gate-override", "base/fieldTypes/assessmentExplanation", "Accepted by the product owner").
+
+% A gate with an override that has no explanation fails.
+base_gate("gate-unexplained", "base_gate_test", "7.0.0").
+field("gate-unexplained", "title", "Release 7.0.0").
+field("gate-unexplained", "base/fieldTypes/assessment", "ok").
+fieldOverride("gate-unexplained", "base/fieldTypes/assessment", "ok").
+fieldCalculated("gate-unexplained", "base/fieldTypes/assessment", "notOk").
+field("gate-unexplained", "base/fieldTypes/assessmentExplanation", "Calculated text").
 
 % Two gates with the same instance name.
 base_gate("gate-a", "base_gate_test", "4.0.0").
@@ -167,6 +176,17 @@ expect_text "overridden gate" 'The assessment of the gate is overridden. The cal
 
 run 3.0.0 markdown
 expect_text "overridden gate, Markdown" 'Explanation: Accepted by the product owner'
+
+run 7.0.0 junit
+expect_code "override without an explanation" 10
+valid_xml "override without an explanation"
+expect_text "override without an explanation" '<testcase classname="gate-unexplained" name="Override explained">'
+expect_text "override without an explanation" '<failure message="The assessment of the gate is overridden without an explanation.'
+
+run 7.0.0 markdown
+expect_code "override without an explanation, Markdown" 10
+expect_text "override without an explanation, Markdown" '**Failed.** Gate: Release 7.0.0 (gate-unexplained).'
+expect_text "override without an explanation, Markdown" 'The override has no explanation, so the check fails.'
 
 run 4.0.0 junit
 expect_code "two gates" 12

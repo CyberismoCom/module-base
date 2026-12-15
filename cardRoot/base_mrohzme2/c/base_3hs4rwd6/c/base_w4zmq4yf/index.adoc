@@ -37,7 +37,7 @@ base_gate(Release, "mymodule_gate_release", Version) :-
 . It adds `base_gateScope(Gate, Card)` rules for the cards that the gate depends on.
 . It calculates the field "Assessment" of the gate card from the cards in scope, and explains the value in the field "Assessment explanation". Base calculates no verdict.
 
-To accept a gate that fails, a user overrides the assessment of the gate card and explains the override in the assessment explanation. The report shows the override and the calculated value, so the waiver is visible in CI.
+To accept a gate that fails, a user overrides the assessment of the gate card and explains the override in the assessment explanation. The report shows the override and the calculated value, so the waiver is visible in CI. An override is a waiver only with an explanation: the user must override the assessment explanation too. If the explanation is not overridden, the check fails with the test case "Override explained".
 
 == Do not read assessments in the scope
 
@@ -63,7 +63,7 @@ CI tools follow the history of a test by its class name (the card key) and its n
 The report exits with one of these codes:
 
 * 0: the assessment of the gate is OK.
-* 10: the assessment of the gate is not OK, or the gate has no assessment.
+* 10: the assessment of the gate is not OK, the gate has no assessment, or the assessment is overridden without an explanation.
 * 11: there is no gate of the type with the instance name.
 * 12: there are several gates of the type with the instance name.
 * 1: a tool error, for example a parameter that does not match its pattern.
