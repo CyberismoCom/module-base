@@ -62,6 +62,14 @@ base_gateScope("gate-pass", "card-check").
 field("card-check", "title", "Checked").
 policyCheckSuccess("card-check", "Test", "Has an owner").
 notification("card-check", "Test", "Deferred issue", "Fix it in 1.1 & later").
+% The gate has a policy check and a notification of its own, and is in its
+% own scope: it still has one assessment case. A card without a title shows
+% its key.
+policyCheckSuccess("gate-pass", "Test", "Has a version").
+notification("gate-pass", "Test", "Release notes", "Write them").
+base_gateScope("gate-pass", "gate-pass").
+base_gateScope("gate-pass", "card-untitled").
+field("card-untitled", "base/fieldTypes/assessment", "ok").
 
 % A gate that fails, with a scope card that is open and a failing policy
 % check.
@@ -77,6 +85,8 @@ field("card-broken", "title", "Broken").
 policyCheckFailure("card-broken", "Test", "Has an owner", "The owner is missing").
 % A second failure with the same card, category, and title keeps its message.
 policyCheckFailure("card-broken", "Test", "Has an owner", "The deputy is missing").
+% A failing policy check of the gate card.
+policyCheckFailure("gate-fail", "Test", "Has a version", "The version is missing").
 
 % A gate with an explained override: the waiver.
 base_gate("gate-override", "base_gate_test", "3.0.0").
@@ -101,6 +111,21 @@ base_gate("gate-b", "base_gate_test", "4.0.0").
 % A gate without an assessment fails.
 base_gate("gate-none", "base_gate_test", "5.0.0").
 field("gate-none", "title", "Release 5.0.0").
+
+% A gate that is not needed fails: only OK passes a gate.
+base_gate("gate-na", "base_gate_test", "8.0.0").
+field("gate-na", "title", "Release 8.0.0").
+field("gate-na", "base/fieldTypes/assessment", "notApplicable").
+
+% A passing and a failing policy check with the same card, category, and
+% title are two test cases.
+base_gate("gate-mixed", "base_gate_test", "9.0.0").
+field("gate-mixed", "title", "Release 9.0.0").
+field("gate-mixed", "base/fieldTypes/assessment", "ok").
+base_gateScope("gate-mixed", "card-mixed").
+field("card-mixed", "title", "Mixed").
+policyCheckSuccess("card-mixed", "Test", "Has an owner").
+policyCheckFailure("card-mixed", "Test", "Has an owner", "The deputy is missing").
 
 % A gate with two instance names.
 base_gate("gate-pass", "base_gate_test", "1.0").
@@ -128,6 +153,21 @@ expect_text() {
   grep -qF -- "$2" "$OUT" || fail "$1: the output has no \"$2\""
 }
 
+# expect_count <name> <text> <count>: the output has the text on <count> lines.
+expect_count() {
+  local n
+  n=$(grep -cF -- "$2" "$OUT")
+  [ "$n" -eq "$3" ] || fail "$1: \"$2\" is on $n lines, expected $3"
+}
+
+# expect_before <name> <first> <second>: the first text comes before the second.
+expect_before() {
+  local a b
+  a=$(grep -nF -- "$2" "$OUT" | head -1 | cut -d: -f1)
+  b=$(grep -nF -- "$3" "$OUT" | head -1 | cut -d: -f1)
+  [ -n "$a" ] && [ -n "$b" ] && [ "$a" -lt "$b" ] || fail "$1: \"$2\" does not come before \"$3\""
+}
+
 valid_xml() {
   head -1 "$OUT" | grep -qF '<?xml' || fail "$1: the output does not start with the XML declaration"
   if command -v xmllint >/dev/null 2>&1; then
@@ -138,8 +178,14 @@ valid_xml() {
 run 1.0.0 junit
 expect_code "passing gate" 0
 valid_xml "passing gate"
-expect_text "passing gate" 'tests="4" failures="0" errors="0" skipped="1"'
-expect_text "passing gate" '<testcase classname="gate-pass" name="Release 1.0.0">'
+expect_text "passing gate" 'tests="6" failures="0" errors="0" skipped="1"'
+expect_count "passing gate" '<testcase classname="gate-pass" name="Release 1.0.0">' 1
+expect_text "passing gate" '<testcase classname="gate-pass" name="Test: Has a version">'
+expect_text "passing gate" '<testcase classname="card-untitled" name="card-untitled">'
+expect_text "passing gate" '<skipped message="Assessment: Not needed. Out of scope"/>'
+expect_text "passing gate" 'Release notes. Write them'
+expect_before "passing gate" 'name="Release 1.0.0">' 'name="Test: Has a version">'
+expect_before "passing gate" 'name="Test: Has a version">' 'classname="card-check"'
 expect_text "passing gate" 'name="Review &lt;A&gt; &amp; &quot;B&quot;"'
 expect_text "passing gate" '<testcase classname="card-check" name="Test: Has an owner">'
 expect_text "passing gate" 'Deferred issue. Fix it in 1.1 &amp; later'
@@ -161,7 +207,9 @@ expect_text "passing gate, Markdown" '- Test: Has an owner (card-check)'
 run 2.0.0 junit
 expect_code "failing gate" 10
 valid_xml "failing gate"
-expect_text "failing gate" 'tests="3" failures="3"'
+expect_text "failing gate" 'tests="4" failures="4"'
+expect_text "failing gate" '<testcase classname="gate-fail" name="Test: Has a version">'
+expect_text "failing gate" '<failure message="The version is missing">'
 expect_text "failing gate" '<failure message="Assessment: Needs attention. The review is open">'
 expect_text "failing gate" '<failure message="The deputy is missing The owner is missing">'
 
@@ -174,6 +222,7 @@ run 3.0.0 junit
 expect_code "overridden gate" 0
 valid_xml "overridden gate"
 expect_text "overridden gate" 'The assessment of the gate is overridden. The calculated assessment is Needs attention.'
+expect_text "overridden gate" '<system-out>The assessment of the gate is overridden. The calculated assessment is Needs attention. Assessment: OK. Accepted by the product owner</system-out>'
 
 run 3.0.0 markdown
 expect_text "overridden gate, Markdown" 'Explanation: Accepted by the product owner'
@@ -204,6 +253,15 @@ expect_code "gate without an assessment" 10
 valid_xml "gate without an assessment"
 expect_text "gate without an assessment" 'tests="1" failures="1"'
 expect_text "gate without an assessment" '<failure message="The gate has no assessment.">'
+
+run 8.0.0 junit
+expect_code "gate that is not needed" 10
+expect_text "gate that is not needed" 'tests="1" failures="1" errors="0" skipped="0"'
+expect_text "gate that is not needed" '<failure message="Assessment: Not needed.">'
+
+run 9.0.0 markdown
+expect_code "passing and failing check with one title" 0
+expect_text "passing and failing check with one title" 'Tests: 3. Failed: 1. Passed: 2. Skipped: 0.'
 
 run release/6.0.0 junit
 expect_code "an instance name with a slash" 0

@@ -53,8 +53,8 @@ The report `base/reports/gateCheck` takes three parameters:
 
 The report finds the gate with `base_gate(Gate, gate, instance)`, and shows these items:
 
-* A test case for the assessment of the gate card and of each card in scope that has an assessment. OK passes, Not needed is skipped, and any other value fails. The message has the assessment explanation. A gate without an assessment is a failed case with the message "The gate has no assessment."
-* A test case for each policy check of these cards. If a card has several failures with the same category and title, the test case shows all their messages.
+* A test case for the assessment of the gate card and of each card in scope that has an assessment. For a card in scope, OK passes, Not needed is skipped, and any other value fails. For the gate card, only OK passes, because the check exits with 10 for any other value. The message has the assessment explanation. A gate without an assessment is a failed case with the message "The gate has no assessment."
+* A test case for each policy check of these cards. If a card has several failures with the same category and title, the test case shows all their messages. A passing and a failing check with the same title are two test cases.
 * The messages of the test cases that pass: in `system-out` in JUnit output, and in a "Passed" list in Markdown.
 * The notifications of these cards, as the items to track to closure. In JUnit output, they are in `system-out`.
 
