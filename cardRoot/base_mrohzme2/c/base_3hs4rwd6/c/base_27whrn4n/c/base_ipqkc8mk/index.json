@@ -4,10 +4,10 @@
     "createdAt": "2026-12-15T07:37:17.715Z",
     "links": [],
     "cardType": "base/cardTypes/predicate",
-    "title": "base_gateScope(Gate, Card)",
+    "title": "base_gateRequiredScope(Gate, Card)",
     "templateCardKey": "base_weu9g7lz",
     "lastUpdated": "2026-12-15T08:00:00.000Z",
     "base/fieldTypes/category": "Gates",
-    "base/fieldTypes/briefDescription": "A card is in the scope of a gate",
+    "base/fieldTypes/briefDescription": "A card is in the required scope of a gate",
     "lastTransitioned": "2026-12-15T08:00:00.000Z"
 }

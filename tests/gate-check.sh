@@ -48,25 +48,25 @@ cat >"$FIXTURE/gateCheckFixture/calculation.lp" <<'LP'
 base_gateType("base_gate_test", "Test <check>").
 
 % A gate type without a display name.
-base_gate("gate-unnamed", "base_gate_unnamed", "1.0.0").
+base_gateInstance("gate-unnamed", "base_gate_unnamed", "1.0.0").
 field("gate-unnamed", "title", "Release 10.0.0").
 field("gate-unnamed", "base/fieldTypes/assessment", "ok").
 
 % A gate that passes. Its scope has a card that is OK, a card that is not
 % needed, and a card with a passing policy check and a notification. A
 % title has XML special characters.
-base_gate("gate-pass", "base_gate_test", "1.0.0").
+base_gateInstance("gate-pass", "base_gate_test", "1.0.0").
 field("gate-pass", "title", "Release 1.0.0").
 field("gate-pass", "base/fieldTypes/assessment", "ok").
 field("gate-pass", "base/fieldTypes/assessmentExplanation", "Ready").
-base_gateScope("gate-pass", "card-ok").
+base_gateRequiredScope("gate-pass", "card-ok").
 field("card-ok", "title", "Review <A> & \"B\"").
 field("card-ok", "base/fieldTypes/assessment", "ok").
-base_gateScope("gate-pass", "card-na").
+base_gateRequiredScope("gate-pass", "card-na").
 field("card-na", "title", "Not needed").
 field("card-na", "base/fieldTypes/assessment", "notApplicable").
 field("card-na", "base/fieldTypes/assessmentExplanation", "Out of scope").
-base_gateScope("gate-pass", "card-check").
+base_gateRequiredScope("gate-pass", "card-check").
 field("card-check", "title", "Checked").
 policyCheckSuccess("card-check", "Test", "Has an owner").
 notification("card-check", "Test", "Deferred issue", "Fix it in 1.1 & later").
@@ -75,39 +75,39 @@ notification("card-check", "Test", "Deferred issue", "Fix it in 1.1 & later").
 % its key.
 policyCheckSuccess("gate-pass", "Test", "Has a version").
 notification("gate-pass", "Test", "Release notes", "Write them").
-base_gateScope("gate-pass", "gate-pass").
-base_gateScope("gate-pass", "card-untitled").
+base_gateRequiredScope("gate-pass", "gate-pass").
+base_gateRequiredScope("gate-pass", "card-untitled").
 field("card-untitled", "base/fieldTypes/assessment", "ok").
 
-% The target of the passing gate: cards that are not in order do not block
+% The advisory scope of the passing gate: cards that are not in order do not fail
 % it. A card that is OK, and the gate itself, are not shown. A card that is
-% in the scope of the failing gate is not shown in its target.
-base_gateTarget("gate-pass", "target-open").
-field("target-open", "title", "Target <open>").
-field("target-open", "base/fieldTypes/assessment", "notOk").
-field("target-open", "base/fieldTypes/assessmentExplanation", "Evidence missing").
-base_gateTarget("gate-pass", "target-none").
-field("target-none", "title", "Target without assessment").
-base_gateTarget("gate-pass", "target-ok").
-field("target-ok", "title", "Target done").
-field("target-ok", "base/fieldTypes/assessment", "ok").
-base_gateTarget("gate-fail", "card-open").
-base_gateTarget("gate-fail", "gate-fail").
-base_gateTarget("gate-pass", "target-na").
-field("target-na", "title", "Target not needed").
-field("target-na", "base/fieldTypes/assessment", "notApplicable").
-base_gateTarget("gate-pass", "gate-pass").
+% in the required scope of the failing gate is not shown in its advisory scope.
+base_gateAdvisoryScope("gate-pass", "advisory-open").
+field("advisory-open", "title", "Advisory <open>").
+field("advisory-open", "base/fieldTypes/assessment", "notOk").
+field("advisory-open", "base/fieldTypes/assessmentExplanation", "Evidence missing").
+base_gateAdvisoryScope("gate-pass", "advisory-none").
+field("advisory-none", "title", "Advisory without assessment").
+base_gateAdvisoryScope("gate-pass", "advisory-ok").
+field("advisory-ok", "title", "Advisory done").
+field("advisory-ok", "base/fieldTypes/assessment", "ok").
+base_gateAdvisoryScope("gate-fail", "card-open").
+base_gateAdvisoryScope("gate-fail", "gate-fail").
+base_gateAdvisoryScope("gate-pass", "advisory-na").
+field("advisory-na", "title", "Advisory not needed").
+field("advisory-na", "base/fieldTypes/assessment", "notApplicable").
+base_gateAdvisoryScope("gate-pass", "gate-pass").
 
 % A gate that fails, with a scope card that is open and a failing policy
 % check.
-base_gate("gate-fail", "base_gate_test", "2.0.0").
+base_gateInstance("gate-fail", "base_gate_test", "2.0.0").
 field("gate-fail", "title", "Release 2.0.0").
 field("gate-fail", "base/fieldTypes/assessment", "notOk").
 field("gate-fail", "base/fieldTypes/assessmentExplanation", "The review is open").
-base_gateScope("gate-fail", "card-open").
+base_gateRequiredScope("gate-fail", "card-open").
 field("card-open", "title", "Open review").
 field("card-open", "base/fieldTypes/assessment", "open").
-base_gateScope("gate-fail", "card-broken").
+base_gateRequiredScope("gate-fail", "card-broken").
 field("card-broken", "title", "Broken").
 policyCheckFailure("card-broken", "Test", "Has an owner", "The owner is missing").
 % A second failure with the same card, category, and title keeps its message.
@@ -116,7 +116,7 @@ policyCheckFailure("card-broken", "Test", "Has an owner", "The deputy is missing
 policyCheckFailure("gate-fail", "Test", "Has a version", "The version is missing").
 
 % A gate with an explained override: the waiver.
-base_gate("gate-override", "base_gate_test", "3.0.0").
+base_gateInstance("gate-override", "base_gate_test", "3.0.0").
 field("gate-override", "title", "Release 3.0.0").
 fieldOverride("gate-override", "base/fieldTypes/assessment", "ok").
 fieldCalculated("gate-override", "base/fieldTypes/assessment", "notOk").
@@ -124,7 +124,7 @@ fieldOverride("gate-override", "base/fieldTypes/assessmentExplanation", "Accepte
 field("gate-override", "base/fieldTypes/assessmentExplanation", "Accepted by the product owner").
 
 % A gate with an override that has no explanation fails.
-base_gate("gate-unexplained", "base_gate_test", "7.0.0").
+base_gateInstance("gate-unexplained", "base_gate_test", "7.0.0").
 field("gate-unexplained", "title", "Release 7.0.0").
 field("gate-unexplained", "base/fieldTypes/assessment", "ok").
 fieldOverride("gate-unexplained", "base/fieldTypes/assessment", "ok").
@@ -132,37 +132,37 @@ fieldCalculated("gate-unexplained", "base/fieldTypes/assessment", "notOk").
 field("gate-unexplained", "base/fieldTypes/assessmentExplanation", "Calculated text").
 
 % Two gates with the same instance name.
-base_gate("gate-a", "base_gate_test", "4.0.0").
-base_gate("gate-b", "base_gate_test", "4.0.0").
+base_gateInstance("gate-a", "base_gate_test", "4.0.0").
+base_gateInstance("gate-b", "base_gate_test", "4.0.0").
 
 % A gate without an assessment fails.
-base_gate("gate-none", "base_gate_test", "5.0.0").
+base_gateInstance("gate-none", "base_gate_test", "5.0.0").
 field("gate-none", "title", "Release 5.0.0").
 
 % A gate that is not needed fails: only OK passes a gate.
-base_gate("gate-na", "base_gate_test", "8.0.0").
+base_gateInstance("gate-na", "base_gate_test", "8.0.0").
 field("gate-na", "title", "Release 8.0.0").
 field("gate-na", "base/fieldTypes/assessment", "notApplicable").
 
 % A passing and a failing policy check with the same card, category, and
 % title are two test cases.
-base_gate("gate-mixed", "base_gate_test", "9.0.0").
+base_gateInstance("gate-mixed", "base_gate_test", "9.0.0").
 field("gate-mixed", "title", "Release 9.0.0").
 field("gate-mixed", "base/fieldTypes/assessment", "ok").
-base_gateScope("gate-mixed", "card-mixed").
+base_gateRequiredScope("gate-mixed", "card-mixed").
 field("card-mixed", "title", "Mixed").
 policyCheckSuccess("card-mixed", "Test", "Has an owner").
 policyCheckFailure("card-mixed", "Test", "Has an owner", "The deputy is missing").
 
 % A gate with two instance names.
-base_gate("gate-pass", "base_gate_test", "1.0").
+base_gateInstance("gate-pass", "base_gate_test", "1.0").
 
 % An instance name with a slash.
-base_gate("gate-slash", "base_gate_test", "release/6.0.0").
+base_gateInstance("gate-slash", "base_gate_test", "release/6.0.0").
 field("gate-slash", "title", "Release 6.0.0").
 field("gate-slash", "base/fieldTypes/assessment", "ok").
-% A gate with a target and no notifications.
-base_gateTarget("gate-slash", "target-open").
+% A gate with an advisory scope and no notifications.
+base_gateAdvisoryScope("gate-slash", "advisory-open").
 LP
 
 # run <instance> <format> [gate]: runs the report into $OUT and sets $code.
@@ -222,13 +222,13 @@ expect_text "passing gate" '<system-out>Assessment: OK. Ready</system-out>'
 expect_text "passing gate" '<system-out>Assessment: OK.</system-out>'
 
 expect_text "passing gate" '<testsuites name="Test &lt;check&gt;: Release 1.0.0">'
-expect_text "passing gate" 'Toward the target, not blocking yet:'
-expect_text "passing gate" '- Target &lt;open&gt; (target-open): Assessment: Needs attention. Evidence missing'
-expect_text "passing gate" '- Target without assessment (target-none): No assessment.'
-expect_count "passing gate" 'target-ok' 0
-expect_count "passing gate" 'target-na' 0
-expect_count "passing gate" '<system-out>Toward the target' 1
-expect_before "passing gate" 'Toward the target' 'Items to track:'
+expect_text "passing gate" 'Advisory, not blocking:'
+expect_text "passing gate" '- Advisory &lt;open&gt; (advisory-open): Assessment: Needs attention. Evidence missing'
+expect_text "passing gate" '- Advisory without assessment (advisory-none): No assessment.'
+expect_count "passing gate" 'advisory-ok' 0
+expect_count "passing gate" 'advisory-na' 0
+expect_count "passing gate" '<system-out>Advisory, not blocking:' 1
+expect_before "passing gate" 'Advisory, not blocking:' 'Items to track:'
 expect_text "passing gate" '<testsuite name="Test &lt;check&gt;: Release 1.0.0" tests='
 
 run 1.0 junit
@@ -238,8 +238,8 @@ run 1.0.0 markdown
 expect_code "passing gate, Markdown" 0
 expect_text "passing gate, Markdown" '**Passed.** Gate: Release 1.0.0 (gate-pass). Assessment: OK.'
 expect_text "passing gate, Markdown" '## Test <check>: Release 1.0.0'
-expect_text "passing gate, Markdown" '### Toward the target'
-expect_text "passing gate, Markdown" '- Target <open> (target-open): Assessment: Needs attention. Evidence missing'
+expect_text "passing gate, Markdown" '### Advisory'
+expect_text "passing gate, Markdown" '- Advisory <open> (advisory-open): Assessment: Needs attention. Evidence missing'
 expect_count "passing gate, Markdown" '(gate-pass): Assessment' 1
 expect_text "passing gate, Markdown" '- Checked (card-check): Test: Deferred issue. Fix it in 1.1 & later'
 expect_text "passing gate, Markdown" '- Not needed (card-na): Assessment: Not needed. Out of scope'
@@ -258,7 +258,7 @@ expect_text "failing gate" '<failure message="The deputy is missing The owner is
 
 run 2.0.0 markdown
 expect_code "failing gate, Markdown" 10
-expect_count "failing gate, Markdown" 'Toward the target' 0
+expect_count "failing gate, Markdown" '### Advisory' 0
 expect_count "failing gate, Markdown" '(card-open)' 1
 expect_text "failing gate, Markdown" '**Failed.** Gate: Release 2.0.0 (gate-fail). Assessment: Needs attention.'
 expect_text "failing gate, Markdown" '- Open review (card-open): Assessment: Open.'
@@ -319,15 +319,15 @@ expect_text "passing and failing check with one title" 'Tests: 3. Failed: 1. Pas
 
 run release/6.0.0 junit
 expect_code "an instance name with a slash" 0
-valid_xml "a target without notifications"
-expect_text "a target without notifications" '<system-out>Toward the target, not blocking yet:'
-expect_count "a target without notifications" 'Items to track' 0
+valid_xml "an advisory scope without notifications"
+expect_text "an advisory scope without notifications" '<system-out>Advisory, not blocking:'
+expect_count "an advisory scope without notifications" 'Items to track' 0
 
 run 1.0.0 junit 'base/gate'
 expect_code "a gate type with a slash" 1
 
 # The query escapes the instance name, so quotes cannot add logic.
-run 'x"). base_gate("gate-pass", "base_gate_test", "x' junit
+run 'x"). base_gateInstance("gate-pass", "base_gate_test", "x' junit
 expect_code "an instance name with quotes" 11
 
 run "$(printf 'a\tb')" junit

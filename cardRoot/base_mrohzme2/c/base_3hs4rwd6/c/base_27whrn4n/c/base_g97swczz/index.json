@@ -4,7 +4,7 @@
     "createdAt": "2026-12-15T07:37:16.642Z",
     "links": [],
     "cardType": "base/cardTypes/predicate",
-    "title": "base_gate(Gate, Type, Instance)",
+    "title": "base_gateInstance(Gate, Type, Instance)",
     "templateCardKey": "base_weu9g7lz",
     "lastUpdated": "2026-12-15T08:00:00.000Z",
     "base/fieldTypes/category": "Gates",

@@ -1,6 +1,6 @@
 == Parameters
 
-* `Type`: a gate type (xref:base_g97swczz.adoc[base_gate]), a string such as `"secdeva_gate_release"`.
+* `Type`: a gate type (xref:base_g97swczz.adoc[base_gateInstance]), a string such as `"secdeva_gate_release"`.
 * `Name`: the display name of the gate type, a string such as `"Release check"`.
 
 == Description
