@@ -86,6 +86,10 @@ base_gateAdvisoryScope("gate-pass", "advisory-open").
 field("advisory-open", "title", "Advisory <open>").
 field("advisory-open", "base/fieldTypes/assessment", "notOk").
 field("advisory-open", "base/fieldTypes/assessmentExplanation", "Evidence missing").
+% The policy checks and notifications of an advisory card are not shown.
+policyCheckSuccess("advisory-open", "Test", "Advisory check passes").
+policyCheckFailure("advisory-open", "Test", "Advisory check fails", "Advisory failure").
+notification("advisory-open", "Test", "Advisory note", "Advisory notification").
 base_gateAdvisoryScope("gate-pass", "advisory-none").
 field("advisory-none", "title", "Advisory without assessment").
 base_gateAdvisoryScope("gate-pass", "advisory-ok").
@@ -227,6 +231,9 @@ expect_text "passing gate" '- Advisory &lt;open&gt; (advisory-open): Assessment:
 expect_text "passing gate" '- Advisory without assessment (advisory-none): No assessment.'
 expect_count "passing gate" 'advisory-ok' 0
 expect_count "passing gate" 'advisory-na' 0
+expect_count "passing gate" 'classname="advisory-open"' 0
+expect_count "passing gate" 'Advisory check' 0
+expect_count "passing gate" 'Advisory note' 0
 expect_count "passing gate" '<system-out>Advisory, not blocking:' 1
 expect_before "passing gate" 'Advisory, not blocking:' 'Items to track:'
 expect_text "passing gate" '<testsuite name="Test &lt;check&gt;: Release 1.0.0" tests='
