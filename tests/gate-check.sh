@@ -111,6 +111,8 @@ field("gate-fail", "base/fieldTypes/assessmentExplanation", "The review is open"
 base_gateRequiredScope("gate-fail", "card-open").
 field("card-open", "title", "Open review").
 field("card-open", "base/fieldTypes/assessment", "open").
+% A failing policy check of a card in the required scope does not block: it
+% is a skipped case.
 base_gateRequiredScope("gate-fail", "card-broken").
 field("card-broken", "title", "Broken").
 policyCheckFailure("card-broken", "Test", "Has an owner", "The owner is missing").
@@ -157,8 +159,9 @@ field("gate-na", "title", "Release 8.0.0").
 field("gate-na", "base/fieldTypes/assessment", "notApplicable").
 
 % A passing and a failing policy check with the same card, category, and
-% title are one failed test case, so that CI tools do not merge two cases
-% with the same class name and name.
+% title are one test case, so that CI tools do not merge two cases with the
+% same class name and name. The card is in the required scope, so the case is
+% skipped, and the passing gate has no failures in JUnit.
 base_gateInstance("gate-mixed", "base_gate_test", "9.0.0").
 field("gate-mixed", "title", "Release 9.0.0").
 field("gate-mixed", "base/fieldTypes/assessment", "ok").
@@ -266,11 +269,11 @@ expect_text "passing gate, Markdown" '- Test: Has an owner (card-check)'
 run 2.0.0 junit
 expect_code "failing gate" 10
 valid_xml "failing gate"
-expect_text "failing gate" 'tests="4" failures="4"'
+expect_text "failing gate" 'tests="4" failures="3" errors="0" skipped="1"'
 expect_text "failing gate" '<testcase classname="gate-fail" name="Test: Has a version">'
 expect_text "failing gate" '<failure message="The version is missing">'
 expect_text "failing gate" '<failure message="Assessment: Needs attention. The review is open">'
-expect_text "failing gate" '<failure message="The deputy is missing The owner is missing">'
+expect_text "failing gate" '<skipped message="Not blocking: The deputy is missing Not blocking: The owner is missing"/>'
 
 run 2.0.0 markdown
 expect_code "failing gate, Markdown" 10
@@ -340,13 +343,14 @@ expect_text "gate that is not needed" '<failure message="Assessment: Not needed.
 
 run 9.0.0 markdown
 expect_code "passing and failing check with one title" 0
-expect_text "passing and failing check with one title" 'Tests: 2. Failed: 1. Passed: 1. Skipped: 0.'
+expect_text "passing and failing check with one title" 'Tests: 2. Failed: 0. Passed: 1. Skipped: 1.'
 expect_count "passing and failing check with one title" '(card-mixed)' 1
 
 run 9.0.0 junit
 valid_xml "passing and failing check with one title, JUnit"
 expect_count "passing and failing check with one title, JUnit" '<testcase classname="card-mixed" name="Test: Has an owner">' 1
-expect_text "passing and failing check with one title, JUnit" '<failure message="The deputy is missing">'
+expect_text "passing and failing check with one title, JUnit" 'failures="0" errors="0" skipped="1"'
+expect_text "passing and failing check with one title, JUnit" '<skipped message="Not blocking: The deputy is missing"/>'
 
 run release/6.0.0 junit
 expect_code "an instance name with a slash" 0

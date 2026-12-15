@@ -43,7 +43,7 @@ base_gateInstance(Release, "mymodule_gate_release", Version) :-
     field(Release, "mymodule/fieldTypes/version", Version).
 ----
 . It adds `base_gateRequiredScope(Gate, Card)` rules for the cards that the gate depends on.
-. It calculates the field "Assessment" of the gate card from the cards in the required scope, and explains the value in the field "Assessment explanation". Base calculates no verdict.
+. It calculates the field "Assessment" of the gate card from the cards in the required scope, and explains the value in the field "Assessment explanation". Base calculates no verdict. A card in the required scope must block the gate unless its assessment is OK or Not needed, because the report fails its test case for any other value. The policy checks of a card in the required scope do not fail the check. To make one block, use it in the assessment of the card, or add a policy check to the gate card. The policy checks of the gate card are blockers, so a failure must fail the gate assessment too.
 . Optionally, it adds `base_gateAdvisoryScope(Gate, Card)` rules for the cards that the gate reports but that do not fail the check.
 . It gives the gate type a display name with a `base_gateType(Type, Name)` fact:
 +
@@ -72,7 +72,7 @@ The report finds the gate with `base_gateInstance(Gate, gate, instance)`. It nam
 The report shows these items:
 
 * A test case for the assessment of the gate card and of each card in the required scope that has an assessment. For a card in the required scope, OK passes, Not needed is skipped, and any other value fails. For the gate card, only OK passes, because the check exits with 10 for any other value. The message has the assessment explanation. A gate without an assessment is a failed case with the message "The gate has no assessment."
-* A test case for each policy check of these cards. A card has one test case for each category and title. The test case fails when the card has a failure with them, even if it also has a success. It shows the messages of all these failures.
+* A test case for each policy check of these cards. A card has one test case for each category and title, with the messages of all its failures. For the gate card, a failure fails the test case. For a card in the required scope, a failure gives a skipped test case, and each message starts with "Not blocking: ". So a failed test case is always a blocker.
 * The messages of the test cases that pass: in `system-out` in JUnit output, and in a "Passed" list in Markdown.
 * The cards in the advisory scope of the gate that are not OK or Not needed, under "Advisory". They are not test cases, so they do not change the exit code. In JUnit output, they are in `system-out`.
 * The notifications of these cards, as the items to track to closure. In JUnit output, they are in `system-out`.
