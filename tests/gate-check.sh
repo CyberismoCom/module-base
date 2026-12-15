@@ -74,6 +74,8 @@ field("card-open", "base/fieldTypes/assessment", "open").
 base_gateScope("gate-fail", "card-broken").
 field("card-broken", "title", "Broken").
 policyCheckFailure("card-broken", "Test", "Has an owner", "The owner is missing").
+% A second failure with the same card, category, and title keeps its message.
+policyCheckFailure("card-broken", "Test", "Has an owner", "The deputy is missing").
 
 % A gate with an explained override: the waiver.
 base_gate("gate-override", "base_gate_test", "3.0.0").
@@ -92,11 +94,16 @@ field("gate-none", "title", "Release 5.0.0").
 
 % A gate with two instance names.
 base_gate("gate-pass", "base_gate_test", "1.0").
+
+% An instance name with a slash.
+base_gate("gate-slash", "base_gate_test", "release/6.0.0").
+field("gate-slash", "title", "Release 6.0.0").
+field("gate-slash", "base/fieldTypes/assessment", "ok").
 LP
 
 # run <instance> <format> [gate]: runs the report into $OUT and sets $code.
 run() {
-  OUT="$WORK/out-$1-$2.txt"
+  OUT="$WORK/out-$(printf '%s' "$1" | tr -c 'A-Za-z0-9.' '_')-$2.txt"
   (cd "$PROJECT" && "$CYBERISMO" report base/reports/gateCheck \
     --param "gate=${3:-base_gate_test}" --param "instance=$1" \
     --param "format=$2" "$OUT" >"$WORK/log.txt" 2>&1)
@@ -126,6 +133,8 @@ expect_text "passing gate" '<testcase classname="gate-pass" name="Release 1.0.0"
 expect_text "passing gate" 'name="Review &lt;A&gt; &amp; &quot;B&quot;"'
 expect_text "passing gate" '<testcase classname="card-check" name="Test: Has an owner">'
 expect_text "passing gate" 'Deferred issue. Fix it in 1.1 &amp; later'
+expect_text "passing gate" '<system-out>Assessment: OK. Ready</system-out>'
+expect_text "passing gate" '<system-out>Assessment: OK.</system-out>'
 
 run 1.0 junit
 expect_code "second instance name" 0
@@ -135,13 +144,16 @@ expect_code "passing gate, Markdown" 0
 expect_text "passing gate, Markdown" '**Passed.** Gate: Release 1.0.0 (gate-pass). Assessment: OK.'
 expect_text "passing gate, Markdown" '- Checked (card-check): Test: Deferred issue. Fix it in 1.1 & later'
 expect_text "passing gate, Markdown" '- Not needed (card-na)'
+expect_text "passing gate, Markdown" '### Passed'
+expect_text "passing gate, Markdown" '- Release 1.0.0 (gate-pass): Assessment: OK. Ready'
+expect_text "passing gate, Markdown" '- Test: Has an owner (card-check)'
 
 run 2.0.0 junit
 expect_code "failing gate" 10
 valid_xml "failing gate"
 expect_text "failing gate" 'tests="3" failures="3"'
 expect_text "failing gate" '<failure message="Assessment: Needs attention. The review is open">'
-expect_text "failing gate" '<failure message="The owner is missing">'
+expect_text "failing gate" '<failure message="The deputy is missing The owner is missing">'
 
 run 2.0.0 markdown
 expect_code "failing gate, Markdown" 10
@@ -168,12 +180,22 @@ expect_text "no gate" 'There is no gate of the type base_gate_test'
 
 run 5.0.0 junit
 expect_code "gate without an assessment" 10
+valid_xml "gate without an assessment"
+expect_text "gate without an assessment" 'tests="1" failures="1"'
+expect_text "gate without an assessment" '<failure message="The gate has no assessment.">'
+
+run release/6.0.0 junit
+expect_code "an instance name with a slash" 0
 
 run 1.0.0 junit 'base/gate'
 expect_code "a gate type with a slash" 1
 
-run 'x"). evil(1' junit
-expect_code "an instance name that is not allowed" 1
+# The query escapes the instance name, so quotes cannot add logic.
+run 'x"). base_gate("gate-pass", "base_gate_test", "x' junit
+expect_code "an instance name with quotes" 11
+
+run "$(printf 'a\tb')" junit
+expect_code "an instance name with a control character" 1
 
 if [ "$failed" -eq 0 ]; then
   echo "PASS"

@@ -48,13 +48,14 @@ A rule for `base_gateScope` must not read assessments, policy checks, or notific
 The report `base/reports/gateCheck` takes three parameters:
 
 * `gate`: the gate type.
-* `instance`: the instance name.
+* `instance`: the instance name, any text without control characters, for example `1.4.0` or `release/1.4.0`. The query escapes it, so quotes cannot add logic.
 * `format`: `junit` or `markdown`.
 
 The report finds the gate with `base_gate(Gate, gate, instance)`, and shows these items:
 
-* A test case for the assessment of the gate card and of each card in scope that has an assessment. OK passes, Not needed is skipped, and any other value fails. The message has the assessment explanation.
-* A test case for each policy check of these cards.
+* A test case for the assessment of the gate card and of each card in scope that has an assessment. OK passes, Not needed is skipped, and any other value fails. The message has the assessment explanation. A gate without an assessment is a failed case with the message "The gate has no assessment."
+* A test case for each policy check of these cards. If a card has several failures with the same category and title, the test case shows all their messages.
+* The messages of the test cases that pass: in `system-out` in JUnit output, and in a "Passed" list in Markdown.
 * The notifications of these cards, as the items to track to closure. In JUnit output, they are in `system-out`.
 
 CI tools follow the history of a test by its class name (the card key) and its name (the card title or the title of the policy check). Keep the titles of policy checks the same between versions.
