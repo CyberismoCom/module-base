@@ -57,6 +57,7 @@ field("card-ok", "base/fieldTypes/assessment", "ok").
 base_gateScope("gate-pass", "card-na").
 field("card-na", "title", "Not needed").
 field("card-na", "base/fieldTypes/assessment", "notApplicable").
+field("card-na", "base/fieldTypes/assessmentExplanation", "Out of scope").
 base_gateScope("gate-pass", "card-check").
 field("card-check", "title", "Checked").
 policyCheckSuccess("card-check", "Test", "Has an owner").
@@ -152,7 +153,7 @@ run 1.0.0 markdown
 expect_code "passing gate, Markdown" 0
 expect_text "passing gate, Markdown" '**Passed.** Gate: Release 1.0.0 (gate-pass). Assessment: OK.'
 expect_text "passing gate, Markdown" '- Checked (card-check): Test: Deferred issue. Fix it in 1.1 & later'
-expect_text "passing gate, Markdown" '- Not needed (card-na)'
+expect_text "passing gate, Markdown" '- Not needed (card-na): Assessment: Not needed. Out of scope'
 expect_text "passing gate, Markdown" '### Passed'
 expect_text "passing gate, Markdown" '- Release 1.0.0 (gate-pass): Assessment: OK. Ready'
 expect_text "passing gate, Markdown" '- Test: Has an owner (card-check)'
