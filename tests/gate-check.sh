@@ -13,7 +13,7 @@
 # and adds a calculation with fixture facts: gates of the gate type
 # base_gate_test, with assessments, policy checks, notifications, and an
 # override. The test runs the report for each instance name, and checks the
-# exit code and the output. It checks that the JUnit output is valid XML,
+# exit code and the output. It runs some of them again in advisory mode. It checks that the JUnit output is valid XML,
 # with xmllint when it is installed.
 #
 # The test passes when it prints "PASS" and exits with 0.
@@ -182,10 +182,13 @@ base_gateAdvisoryScope("gate-slash", "advisory-open").
 LP
 
 # run <instance> <format> [gate]: runs the report into $OUT and sets $code.
+# Set MODE to run it with the parameter mode.
+MODE=""
 run() {
-  OUT="$WORK/out-$(printf '%s' "$1" | tr -c 'A-Za-z0-9.' '_')-$2.txt"
+  OUT="$WORK/out-$(printf '%s' "$1" | tr -c 'A-Za-z0-9.' '_')-$2${MODE:+-$MODE}.txt"
   (cd "$PROJECT" && "$CYBERISMO" report base/reports/gateCheck \
     --param "gate=${3:-base_gate_test}" --param "instance=$1" \
+    ${MODE:+--param "mode=$MODE"} \
     --param "format=$2" "$OUT" >"$WORK/log.txt" 2>&1)
   code=$?
 }
@@ -274,6 +277,7 @@ expect_text "failing gate" '<testcase classname="gate-fail" name="Test: Has a ve
 expect_text "failing gate" '<failure message="The version is missing">'
 expect_text "failing gate" '<failure message="Assessment: Needs attention. The review is open">'
 expect_text "failing gate" '<skipped message="Not blocking: The deputy is missing Not blocking: The owner is missing"/>'
+expect_count "failing gate" '<properties>' 0
 
 run 2.0.0 markdown
 expect_code "failing gate, Markdown" 10
@@ -288,6 +292,8 @@ valid_xml "overridden gate"
 expect_text "overridden gate" 'The assessment of the gate is overridden. The calculated assessment is Needs attention.'
 expect_text "overridden gate" '<system-out>The assessment of the gate is overridden. The calculated assessment is Needs attention. Assessment: OK. Accepted by the product owner</system-out>'
 expect_text "overridden gate" 'tests="4" failures="0" errors="0" skipped="2"'
+expect_text "overridden gate" '<property name="override" value="The assessment of the gate is overridden. The calculated assessment is Needs attention."/>'
+expect_count "overridden gate" '<property name="mode"' 0
 expect_count "overridden gate" '<failure' 0
 expect_text "overridden gate" '<skipped message="Waived: The version is missing"/>'
 expect_text "overridden gate" '<skipped message="Waived: Assessment: Needs attention. Evidence missing"/>'
@@ -357,6 +363,77 @@ expect_code "an instance name with a slash" 0
 valid_xml "an advisory scope without notifications"
 expect_text "an advisory scope without notifications" '<system-out>Advisory, not blocking:'
 expect_count "an advisory scope without notifications" 'Items to track' 0
+
+# Advisory mode: a gate that fails exits with 0, and its failed cases are
+# skipped with "Would fail: ". A case that is skipped anyway keeps its message.
+MODE=advisory
+run 2.0.0 junit
+expect_code "advisory, failing gate" 0
+valid_xml "advisory, failing gate"
+expect_text "advisory, failing gate" 'tests="4" failures="0" errors="0" skipped="4"'
+expect_count "advisory, failing gate" '<failure' 0
+expect_text "advisory, failing gate" '<property name="mode" value="advisory"/>'
+expect_text "advisory, failing gate" '<skipped message="Would fail: The version is missing"/>'
+expect_text "advisory, failing gate" '<skipped message="Would fail: Assessment: Needs attention. The review is open"/>'
+expect_text "advisory, failing gate" '<skipped message="Would fail: Assessment: Open."/>'
+expect_text "advisory, failing gate" '<skipped message="Not blocking: The deputy is missing Not blocking: The owner is missing"/>'
+expect_count "advisory, failing gate" 'override' 0
+
+run 2.0.0 markdown
+expect_code "advisory, failing gate, Markdown" 0
+expect_text "advisory, failing gate, Markdown" '**Would fail.** Gate: Release 2.0.0 (gate-fail). Assessment: Needs attention.'
+expect_text "advisory, failing gate, Markdown" 'This run is advisory, so the check does not fail. Test cases that would fail: 3.'
+expect_text "advisory, failing gate, Markdown" 'Tests: 4. Failed: 0. Passed: 0. Skipped: 4.'
+expect_count "advisory, failing gate, Markdown" '### Failed' 0
+expect_text "advisory, failing gate, Markdown" '- Open review (card-open): Would fail: Assessment: Open.'
+
+# A gate that passes gives the same cases as in a blocking run.
+run 1.0.0 junit
+expect_code "advisory, passing gate" 0
+expect_text "advisory, passing gate" 'tests="6" failures="0" errors="0" skipped="1"'
+expect_text "advisory, passing gate" '<property name="mode" value="advisory"/>'
+expect_count "advisory, passing gate" 'Would fail' 0
+
+run 1.0.0 markdown
+expect_text "advisory, passing gate, Markdown" '**Passed.** Gate: Release 1.0.0 (gate-pass).'
+expect_count "advisory, passing gate, Markdown" 'This run is advisory' 0
+
+# A waiver comes first: its prefix stays "Waived: ".
+run 3.0.0 junit
+expect_code "advisory, overridden gate" 0
+valid_xml "advisory, overridden gate"
+expect_text "advisory, overridden gate" '<property name="mode" value="advisory"/>'
+expect_text "advisory, overridden gate" '<property name="override" value="The assessment of the gate is overridden.'
+expect_text "advisory, overridden gate" '<skipped message="Waived: The version is missing"/>'
+expect_count "advisory, overridden gate" 'Would fail' 0
+
+run 7.0.0 junit
+expect_code "advisory, override without an explanation" 0
+expect_text "advisory, override without an explanation" '<skipped message="Would fail: The assessment of the gate is overridden without an explanation.'
+
+run 7.0.0 markdown
+expect_text "advisory, override without an explanation, Markdown" '**Would fail.** Gate: Release 7.0.0 (gate-unexplained).'
+expect_text "advisory, override without an explanation, Markdown" 'The override has no explanation, so the check would fail.'
+expect_text "advisory, override without an explanation, Markdown" 'Test cases that would fail: 1.'
+
+# A run that cannot find the gate still fails.
+run 9.9.9 junit
+expect_code "advisory, no gate" 11
+valid_xml "advisory, no gate"
+expect_count "advisory, no gate" '<properties>' 0
+
+run 4.0.0 junit
+expect_code "advisory, two gates" 12
+
+MODE=blocking
+run 2.0.0 junit
+expect_code "blocking mode" 10
+expect_count "blocking mode" '<properties>' 0
+
+MODE=other
+run 2.0.0 junit
+expect_code "an unknown mode" 1
+MODE=""
 
 run 1.0.0 junit 'base/gate'
 expect_code "a gate type with a slash" 1

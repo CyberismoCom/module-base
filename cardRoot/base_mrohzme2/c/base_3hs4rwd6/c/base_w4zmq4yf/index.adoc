@@ -61,11 +61,12 @@ A rule for `base_gateRequiredScope` or `base_gateAdvisoryScope` must not read as
 
 == The report
 
-The report `base/reports/gateCheck` takes three parameters:
+The report `base/reports/gateCheck` takes these parameters:
 
 * `gate`: the gate type.
 * `instance`: the instance name, any text without control characters, for example `1.4.0` or `release/1.4.0`. The query escapes it, so quotes cannot add logic.
 * `format`: `junit` or `markdown`.
+* `mode` (optional): `blocking`, the default, or `advisory`. See "Advisory runs" below.
 
 The report finds the gate with `base_gateInstance(Gate, gate, instance)`. It names the test suite with the display name of the gate type and the title of the gate, for example "Release check: Mobile app 1.4.0". If there is no gate, or there are several, the instance name takes the place of the title. Without a display name, the gate type takes its place. The JUnit test suite and the Markdown heading have this name.
 
@@ -87,6 +88,18 @@ The report exits with one of these codes:
 * 12: there are several gates of the type with the instance name.
 * 1: a tool error, for example a parameter that does not match its pattern.
 
+== Advisory runs
+
+An advisory run shows what would block, but it does not stop the pipeline. Use it, for example, on pull requests, or while a team starts to use a gate. Add `--param mode=advisory`:
+
+* When the gate fails, the check exits with 0, not 10.
+* The failed test cases are skipped, and each of their messages starts with "Would fail: ". So the JUnit report has no failures, and CI tools that act on failures in test results do not fail the job either.
+* The JUnit test suite has the property `mode` with the value `advisory`. The Markdown report starts with "Would fail." and gives the number of test cases that would fail.
+* A run that finds no gate, or several, still exits with 11 or 12, and a tool error with 1. So a wrong gate type or instance name still fails the job.
+* With a waiver, the failed cases are skipped with "Waived: ", as in a blocking run.
+
+An advisory run is better than letting the job fail in the CI tool, for example with `continue-on-error` or `allow_failure`. Those also hide a run that finds no gate, and they keep the failures in the JUnit report.
+
 == A CI example
 
 Run the report on the command line. One run gives one output, so run it twice for JUnit and Markdown:
@@ -96,4 +109,4 @@ cyberismo report base/reports/gateCheck --param gate=mymodule_gate_release --par
 cyberismo report base/reports/gateCheck --param gate=mymodule_gate_release --param instance=1.4.0 --param format=markdown gate-check.md
 ----
 
-The pipeline shows `gate-check.xml` as test results, and can post `gate-check.md` as a comment on the pull request. The exit code of the JUnit run decides whether the pipeline passes.
+The pipeline shows `gate-check.xml` as test results, and can post `gate-check.md` as a comment on the pull request. The exit code of the JUnit run decides whether the pipeline passes. To check without blocking, for example on pull requests, add `--param mode=advisory` to both runs.
