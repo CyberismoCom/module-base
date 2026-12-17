@@ -51,7 +51,7 @@ base_gateInstance(Release, "mymodule_gate_release", Version) :-
 base_gateType("mymodule_gate_release", "Release check").
 ----
 
-To accept a gate that fails, a user overrides the assessment of the gate card and explains the override in the assessment explanation. The report shows the override and the calculated value, so the waiver is visible in CI. An override is a waiver only with an explanation: the user must override the assessment explanation too. If the explanation is not overridden, the check fails with the test case "Override explained". An explanation of only whitespace is no explanation.
+To accept a gate that fails, a user overrides the assessment of the gate card and explains the override in the assessment explanation. The report shows the override and the calculated value, so the waiver is visible in CI. An override is a waiver only with an explanation: the user must override the assessment explanation too. If the explanation is not overridden, the check fails with the test case "Override explained".
 
 With a waiver, the check exits with 0, and the failed test cases are skipped. Each of their messages starts with "Waived: ". So a pipeline that also fails on the failures in a JUnit report accepts the waiver, and the report still shows what was waived.
 
