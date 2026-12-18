@@ -1,0 +1,8 @@
+== Parameters
+
+* `Type`: a gate type (xref:base_g97swczz.adoc[base_gateInstance]), a string such as `"secdeva_gate_release"`.
+* `Name`: the display name of the gate type, a string such as `"Release check"`.
+
+== Description
+
+The gate type `Type` has the display name `Name`. The report `base/reports/gateCheck` names its test suite with the display name and the title of the gate, for example "Release check: Mobile app 1.4.0". Without a display name, the report uses the gate type. A module declares one display name for each of its gate types. See xref:base_w4zmq4yf.adoc[Gates and CI checks].

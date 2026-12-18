@@ -1,0 +1,10 @@
+== Parameters
+
+* `Gate`: the key of a gate card (xref:base_g97swczz.adoc[base_gateInstance]).
+* `Card`: the key of a card in the required scope of the gate.
+
+== Description
+
+The card `Card` is in the required scope of `Gate`. The report `base/reports/gateCheck` shows the assessment and the policy checks of each card in the required scope as test cases, and its notifications as items to track. Only the required scope can fail the check: a card fails it unless its assessment is OK or Not needed. A failed policy check of the card does not fail the check. Rules only add cards, and base gives no default scope. For cards that the gate reports but that do not fail it, see xref:base_pwaf6duc.adoc[base_gateAdvisoryScope].
+
+A rule for `base_gateRequiredScope` must not read assessments, policy checks, or notifications. See xref:base_w4zmq4yf.adoc[Gates and CI checks].

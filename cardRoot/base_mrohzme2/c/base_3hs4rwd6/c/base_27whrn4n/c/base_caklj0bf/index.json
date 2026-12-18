@@ -1,0 +1,13 @@
+{
+    "rank": "0|w",
+    "workflowState": "Ready",
+    "createdAt": "2026-12-15T15:50:52.900Z",
+    "links": [],
+    "cardType": "base/cardTypes/predicate",
+    "title": "base_gateType(Type, Name)",
+    "templateCardKey": "base_weu9g7lz",
+    "lastUpdated": "2026-12-15T15:50:52.902Z",
+    "base/fieldTypes/category": "Gates",
+    "base/fieldTypes/briefDescription": "The display name of a gate type",
+    "lastTransitioned": "2026-12-15T15:50:52.902Z"
+}

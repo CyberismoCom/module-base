@@ -8,6 +8,16 @@ Reports for pages and dashboards, and the widgets. The page xref:base_a8486kg9.a
   "category": "General"
 {{/report}}
 
+== Checks
+
+Reports that a CI/CD pipeline runs. They set the exit code of `cyberismo report`. See xref:base_w4zmq4yf.adoc[Gates and CI checks].
+
+{{#report}}
+  "name": "base/reports/moduleResources",
+  "type": "reports",
+  "category": "Checks"
+{{/report}}
+
 == Documentation
 
 Reports for the documentation of logic programs and modules.

@@ -1,0 +1,12 @@
+== Parameters
+
+* `Gate`: the key of a gate card (xref:base_g97swczz.adoc[base_gateInstance]).
+* `Card`: the key of a card in the advisory scope of the gate.
+
+== Description
+
+The card `Card` is in the advisory scope of `Gate`: the gate reports it, but it does not fail the check. For example, a release requires the internal controls of the required adoption step, and reports the controls of the target adoption step.
+
+The report `base/reports/gateCheck` lists the cards in the advisory scope that are not OK or Not needed, with their assessments. They are not test cases, so they do not change the exit code. In Markdown, they are in the section "Advisory". In JUnit output, they are in the `system-out` of the test suite. A card that is also in the required scope (xref:base_ipqkc8mk.adoc[base_gateRequiredScope]) is shown only in the required scope.
+
+A rule for `base_gateAdvisoryScope` must not read assessments, policy checks, or notifications. See xref:base_w4zmq4yf.adoc[Gates and CI checks].
