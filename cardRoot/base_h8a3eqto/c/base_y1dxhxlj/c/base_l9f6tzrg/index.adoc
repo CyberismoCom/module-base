@@ -1,0 +1,1 @@
+Expected: the owner is the calculated value. The test file `tests/tasks.lp` has a rule that calculates the owner of this task, as a content module can do.
