@@ -1,6 +1,7 @@
 %* Assertion tests for tasks (base/calculations/task), including
-closedNotApplicable, and adoption steps
-(base/calculations/adoptionStep)
+closedNotApplicable, adoption steps
+(base/calculations/adoptionStep), and the calculated and overridable owner of
+tasks
 
 Run from the project root:
 
@@ -56,6 +57,25 @@ base_test_expectNotGreater("base_test_task_nostep", "base_test_task_step2").
 % Siblings are not compared
 base_test_expectNotGreater("base_test_task_step3", "base_test_task_step1").
 
+% Owners: base_test_expectOwner(Identifier, Owner) and base_test_expectNoOwner(Identifier).
+% The owner of a task is calculated and overridable. A stored owner overrides the
+% calculation, and a task without a stored owner and without a rule has no owner.
+base_test_expectOwner("base_test_task_owner_stored", "stored.owner@example.com").
+base_test_expectNoOwner("base_test_task_owner_empty").
+base_test_expectOwner("base_test_task_owner_derived", "derived.owner@example.com").
+base_test_expectOwner("base_test_task_owner_overridden", "stored.owner@example.com").
+base_test_expectOwner("base_test_task_owner_recurring_derived", "derived.owner@example.com").
+
+% The rule of a content module that calculates the owner of a task. Here it calculates
+% the owner of the fixtures in base_test_deriveOwner.
+base_test_deriveOwner("base_test_task_owner_derived").
+base_test_deriveOwner("base_test_task_owner_overridden").
+base_test_deriveOwner("base_test_task_owner_recurring_derived").
+
+fieldCalculated(Card, "base/fieldTypes/owner", "derived.owner@example.com") :-
+    base_test_deriveOwner(Id),
+    base_test_fixture(Id, Card).
+
 % Bind the expectations to the fixture cards
 
 base_test_page(Page) :-
@@ -78,6 +98,8 @@ base_test_expected(Id) :- base_test_expectGreater(Id, _).
 base_test_expected(Id) :- base_test_expectGreater(_, Id).
 base_test_expected(Id) :- base_test_expectNotGreater(Id, _).
 base_test_expected(Id) :- base_test_expectNotGreater(_, Id).
+base_test_expected(Id) :- base_test_expectOwner(Id, _).
+base_test_expected(Id) :- base_test_expectNoOwner(Id).
 
 % Assertions
 
@@ -136,5 +158,20 @@ base_test_failure(Card1Id, @concatenate("higher than ", Card2Id)) :-
     base_test_fixture(Card1Id, Card1),
     base_test_fixture(Card2Id, Card2),
     base_greaterAdoptionStep(Card1, Card2).
+
+base_test_failure(Id, @concatenate("owner is not ", Expected)) :-
+    base_test_expectOwner(Id, Expected),
+    base_test_fixture(Id, Card),
+    not field(Card, "base/fieldTypes/owner", Expected).
+
+base_test_failure(Id, "owner count") :-
+    base_test_expectOwner(Id, _),
+    base_test_fixture(Id, Card),
+    #count { O : field(Card, "base/fieldTypes/owner", O) } != 1.
+
+base_test_failure(Id, "owner is not empty") :-
+    base_test_expectNoOwner(Id),
+    base_test_fixture(Id, Card),
+    field(Card, "base/fieldTypes/owner", _).
 
 result((Subject, Reason)) :- base_test_failure(Subject, Reason).

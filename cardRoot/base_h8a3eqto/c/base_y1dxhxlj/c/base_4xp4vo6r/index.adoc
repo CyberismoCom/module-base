@@ -1,0 +1,1 @@
+Expected: the owner is the stored value. A task that has an owner keeps it when the owner of a task becomes calculated and overridable.
