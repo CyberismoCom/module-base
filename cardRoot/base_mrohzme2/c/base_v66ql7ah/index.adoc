@@ -1,5 +1,32 @@
 The changes in each version, newest first.
 
+== 1.17.0
+
+Cyberismo version:
+
+* Base is now at schema 10. It needs Cyberismo 1.7.0 or later. Older versions of Cyberismo cannot open it.
+
+Gate checks:
+
+* The new report `base/reports/gateCheck` is a check that a CI/CD pipeline runs. It finds a gate card, such as a release card, from the gate type and an instance name, and exits with 0 when the gate passes, 10 when it fails, 11 when there is no gate, and 12 when there are several gates. The output is JUnit XML or Markdown. See xref:base_w4zmq4yf.adoc[Gates and CI checks].
+* A content module makes a card a gate with facts of four new shared predicates: `base_gateInstance`, `base_gateType`, `base_gateRequiredScope`, and `base_gateAdvisoryScope`. Only the required scope can fail the check. The advisory scope is listed, but it does not change the exit code.
+* An explained override of the gate assessment is a waiver: the check passes, and CI shows the waiver. An override without an explanation fails the check.
+* An advisory run, with `--param mode=advisory`, exits with 0 when the gate fails, and marks the test cases that would fail. A run that finds no gate, or several, still fails.
+
+Fields:
+
+* The description of the field Adoption step names both of its uses: the target step of a project, and the step that adds an activity, a control, or a task.
+
+Docs:
+
+* The new page xref:base_w4zmq4yf.adoc[Gates and CI checks] is for module authors. Four new pages describe the gate predicates, and the page xref:base_rwil0xaf.adoc[Reports] has a section on checks.
+
+Tests:
+
+* The new test `tests/gate-check.sh` runs the gate check on fixture gates, in both formats and both modes, and checks the exit codes and the output.
+
+No migration of content is needed.
+
 == 1.16.0
 
 Cyberismo version:
