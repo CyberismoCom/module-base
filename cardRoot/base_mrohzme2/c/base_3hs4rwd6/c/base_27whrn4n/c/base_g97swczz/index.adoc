@@ -1,0 +1,9 @@
+== Parameters
+
+* `Gate`: the key of the gate card. Its assessment (the field "Assessment") is the verdict of the gate.
+* `Type`: the gate type, a string such as `"secdeva_gate_release"`. It has the form of the values of the field "Identifier": the module prefix, the kind, and a kebab-case name.
+* `Instance`: the instance name, a string such as the version `"1.4.0"`. CI gives it to the report `base/reports/gateCheck`.
+
+== Description
+
+The card `Gate` is a gate of the gate type `Type`, and CI names it `Instance`. A gate with two instance names has two facts. The display name of the gate type is in xref:base_caklj0bf.adoc[base_gateType]. Base declares the predicate with `#defined`, and the modules add the facts. See xref:base_w4zmq4yf.adoc[Gates and CI checks].
