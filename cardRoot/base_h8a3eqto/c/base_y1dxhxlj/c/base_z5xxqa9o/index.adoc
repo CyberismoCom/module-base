@@ -1,0 +1,1 @@
+Expected: the owner is empty, because no rule calculates the owner of this task. A user can set the owner.

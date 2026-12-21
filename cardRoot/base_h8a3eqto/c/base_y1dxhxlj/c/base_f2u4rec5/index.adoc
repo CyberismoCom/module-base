@@ -1,0 +1,1 @@
+Expected: the owner is the stored value, not the calculated value. The stored value overrides the calculation.

@@ -1,0 +1,13 @@
+{
+    "rank": "0|p",
+    "workflowState": "Open",
+    "createdAt": "2026-12-18T12:00:00.000Z",
+    "links": [],
+    "cardType": "base/cardTypes/task",
+    "title": "Task with an owner and with an owner rule",
+    "templateCardKey": "base_3",
+    "base/fieldTypes/informationClassification": "internal",
+    "base/fieldTypes/owner": "stored.owner@example.com",
+    "lastUpdated": "2026-12-18T12:00:00.000Z",
+    "base/fieldTypes/identifier": "base_test_task_owner_overridden"
+}

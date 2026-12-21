@@ -1,0 +1,1 @@
+Expected: the owner is the calculated value. The owner of a recurring task is calculated and overridable, as the owner of a task.

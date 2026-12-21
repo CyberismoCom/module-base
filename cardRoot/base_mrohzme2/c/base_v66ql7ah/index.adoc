@@ -1,5 +1,25 @@
 The changes in each version, newest first.
 
+== 1.16.0
+
+Cyberismo version:
+
+* Base is now at schema 9. It needs Cyberismo 1.6.0 or later. Older versions of Cyberismo cannot open it.
+
+Tasks:
+
+* The owner of a task, and of a monthly, quarterly, or annual task, is calculated and can be overridden. Base does not calculate it. A content module can add a rule that gives a task a default owner, for example the owner of the record that the task is under. See xref:base_u6nkfjxl.adoc[Tasks].
+* A task that has an owner keeps it. A value that a user sets overrides the calculated owner.
+* The owner of a review task is the reviewer, and it does not change.
+* A module that has a rule which gives each card with a calculated and overridable owner the owner of its parent card now gives that owner to tasks too. The secure development essentials module has such a rule. So in a project with that module, a task without an owner shows the owner of its parent card.
+
+Tests:
+
+* The test `tests/tasks.lp` has five new fixtures for the owner of a task.
+* The test `tests/document-control.lp` has the new fixture "Approved with an expired review and a fresh review". One fresh review is enough, so the document does not fail "Review has expired".
+
+No migration of content is needed.
+
 == 1.15.0
 
 Widgets:

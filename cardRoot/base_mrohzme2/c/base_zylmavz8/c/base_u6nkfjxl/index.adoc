@@ -13,6 +13,22 @@ myModule_workDone(Item) :-
     not closedNotApplicable(Item).
 ----
 
+== Owner
+
+The owner of a task and of a monthly, quarterly, or annual task is calculated and can be overridden. Base does not calculate it. A content module can add a rule that gives a task a default owner, for example the owner of the record that the task is under:
+
+----
+fieldCalculated(Task, "base/fieldTypes/owner", Owner) :-
+    base_projectCardType(Task, "base/cardTypes/task"),
+    parent(Task, Record),
+    myModule_record(Record),
+    field(Record, "base/fieldTypes/owner", Owner).
+----
+
+A value that a user sets overrides the calculated owner. A task that has an owner keeps it. Without a rule, the owner of a task is empty until a user sets it. A rule that calculates an owner uses `fieldCalculated`, not `field`. Otherwise the owner of a task can have two values.
+
+The owner of a review task is the reviewer, and it is not calculated.
+
 == What the rules check
 
 * A task that is not closed fails the policy check "Due date passed" when its due date has passed.
