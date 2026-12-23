@@ -1,5 +1,11 @@
 The changes in each version, newest first.
 
+== 1.17.2
+
+* The project description is shorter, so that the project picker shows it in full.
+
+No migration is needed.
+
 == 1.17.1
 
 * A new one-time, monthly, quarterly, or annual task has the section "Task description" with a prompt. Existing tasks do not change.
